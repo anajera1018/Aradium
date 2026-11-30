@@ -49,6 +49,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -59,7 +60,7 @@ import androidx.navigation.NavController
 import coil.compose.AsyncImage
 
 @Composable
-fun SongCover(coverUri: String?, size: Dp) {
+fun SongCover(coverUri: String?, size: Dp, icon: ImageVector = Icons.Filled.MusicNote) {
     if (coverUri != null) {
         AsyncImage(
             model = coverUri,
@@ -78,7 +79,7 @@ fun SongCover(coverUri: String?, size: Dp) {
             contentAlignment = Alignment.Center // Layout: content alignment
         ) {
             Icon(
-                Icons.Filled.MusicNote,
+                icon,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.primary, // Style: icon color
                 modifier = Modifier.size(size / 2) // Layout: element size
@@ -91,6 +92,7 @@ fun SongCover(coverUri: String?, size: Dp) {
 fun SongRow(
     song: Song,
     isCurrent: Boolean,
+    icon: ImageVector = Icons.Filled.MusicNote,
     onClick: () -> Unit,
     actions: @Composable () -> Unit = {}
 ) {
@@ -101,7 +103,7 @@ fun SongRow(
             .padding(vertical = 6.dp), // Layout: space around element
         verticalAlignment = Alignment.CenterVertically // Layout: vertical alignment
     ) {
-        SongCover(song.coverUri, 50.dp) // Layout: cover size
+        SongCover(song.coverUri, 50.dp, icon) // Layout: cover size
         Spacer(Modifier.width(12.dp)) // Layout: horizontal gap
         Column(modifier = Modifier.weight(1f)) {
             Text(
@@ -314,7 +316,7 @@ fun LoadingState() {
 }
 
 @Composable
-fun EmptyState(message: String, buttonText: String? = null, onClick: () -> Unit = {}) {
+fun EmptyState(message: String, buttonText: String? = null, icon: ImageVector = Icons.Filled.MusicNote, onClick: () -> Unit = {}) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -323,7 +325,7 @@ fun EmptyState(message: String, buttonText: String? = null, onClick: () -> Unit 
         verticalArrangement = Arrangement.Center // Layout: vertical spacing
     ) {
         Icon(
-            Icons.Filled.MusicNote,
+            icon,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.primary, // Style: icon color
             modifier = Modifier.size(64.dp) // Layout: element size

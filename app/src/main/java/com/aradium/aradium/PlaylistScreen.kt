@@ -1,5 +1,6 @@
 package com.aradium.aradium
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -8,6 +9,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -42,9 +44,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import coil.compose.AsyncImage
 
 val playlistSortNames = mapOf(
     "custom" to "Custom order",
@@ -80,6 +84,28 @@ fun PlaylistScreen(viewModel: MusicViewModel, navController: NavController, play
             .fillMaxSize()
             .padding(16.dp) // Layout: space around element
     ) {
+        // Playlist artwork at the top (blank square if no artwork)
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(bottom = 12.dp), // Layout: space around element
+            contentAlignment = Alignment.Center // Layout: content alignment
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(220.dp) // Layout: artwork size
+                    .background(MaterialTheme.colorScheme.surfaceVariant) // Style: blank square color
+            ) {
+                if (current.coverUri != null) {
+                    AsyncImage(
+                        model = current.coverUri,
+                        contentDescription = "Playlist artwork",
+                        contentScale = ContentScale.Crop, // Layout: how image fills box
+                        modifier = Modifier.fillMaxSize()
+                    )
+                }
+            }
+        }
         Row(verticalAlignment = Alignment.CenterVertically) { // Layout: vertical alignment
             IconButton(onClick = { navController.popBackStack() }) {
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")

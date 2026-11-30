@@ -8,6 +8,7 @@ data class Playlist(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val name: String,
     val description: String = "",
+    val coverUri: String? = null,
     val dateCreated: Long = System.currentTimeMillis()
 )
 

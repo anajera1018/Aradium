@@ -141,7 +141,7 @@ fun CreateScreen(viewModel: MusicViewModel, navController: NavController) {
                     modifier = Modifier.weight(1f)
                 )
                 // Text-only button: clears the list
-                TextButton(onClick = { viewModel.clearUploads() }) { Text("Clear") } // Style: text-only button
+                TextButton(onClick = { viewModel.clearUploads() }) { Text("Clear") }
             }
             // Scrollable list of added songs
             LazyColumn {

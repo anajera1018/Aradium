@@ -270,6 +270,10 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch { repository.updatePlaylist(playlist) }
     }
 
+    fun setPlaylistCover(playlist: Playlist, coverUri: String?) {
+        viewModelScope.launch { repository.updatePlaylist(playlist.copy(coverUri = coverUri)) }
+    }
+
     fun deletePlaylist(playlist: Playlist) {
         viewModelScope.launch { repository.deletePlaylist(playlist) }
     }
