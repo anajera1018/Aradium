@@ -33,7 +33,7 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 
 @Composable
-fun SearchScreen(viewModel: MusicViewModel, navController: NavController) {
+fun ExploreScreen(viewModel: MusicViewModel, navController: NavController) {
     val songs by viewModel.songs.collectAsState()
     val playlists by viewModel.playlists.collectAsState()
     val playerState by viewModel.playerState.collectAsState()

@@ -35,7 +35,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
 @Composable
-fun GeneralScreen(viewModel: MusicViewModel) {
+fun UserScreen(viewModel: MusicViewModel) {
     val settings by viewModel.settings.collectAsState()
     val songs by viewModel.songs.collectAsState()
     val playlists by viewModel.playlists.collectAsState()
@@ -51,7 +51,7 @@ fun GeneralScreen(viewModel: MusicViewModel) {
             .verticalScroll(rememberScrollState())
             .padding(16.dp) // Layout: space around element
     ) {
-        Text("General", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold) // Style: text size (headlineMedium)
+        Text("User", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold) // Style: text size (headlineMedium)
 
         SectionTitle("Account")
         Card(modifier = Modifier.fillMaxWidth()) { // Style: grey box (color/shape from Theme.kt)

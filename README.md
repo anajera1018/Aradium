@@ -64,19 +64,19 @@ UI (Compose screens)
   Room   DataStore   Retrofit
 ```
 
-- **UI layer**: `HomeScreen`, `LibraryScreen`, `UploadScreen`, `SearchScreen`, `GeneralScreen`, `EditSongScreen`, `PlaylistScreen`, `PlayerScreen`, shared pieces in `Components.kt`, routes in `Navigation.kt`. Screens only show state and send events to the ViewModel.
+- **UI layer**: `HomeScreen`, `LibraryScreen`, `CreateScreen`, `ExploreScreen`, `UserScreen`, `EditSongScreen`, `PlaylistScreen`, `PlayerScreen`, shared pieces in `Components.kt`, routes in `Navigation.kt`. Screens only show state and send events to the ViewModel.
 - **ViewModel**: `MusicViewModel` holds the app state as `StateFlow` (songs, playlists, settings, player, upload and lookup states) and runs all work in `viewModelScope`.
 - **Data layer**: `MusicRepository` is the single source of truth. It talks to Room (`Song`, `Playlist`, `PlaylistSong`, `MusicDao`, `MusicDatabase`), DataStore (`SettingsStore`) and Retrofit (`SongApi`).
 - **Playback**: `PlaybackService` is a Media3 `MediaSessionService` that owns ExoPlayer, so music keeps playing in the background and shows a media notification.
 
 ## Screenshots
-| Home | Library | Upload |
+| Home | Library | Create |
 |------|---------|--------|
-| ![Home](screenshots/home.png) | ![Library](screenshots/library.png) | ![Upload](screenshots/upload.png) |
+| ![Home](screenshots/home.png) | ![Library](screenshots/library.png) | ![Create](screenshots/upload.png) |
 
-| Search | General | Now Playing |
+| Explore | User | Now Playing |
 |--------|---------|-------------|
-| ![Search](screenshots/search.png) | ![General](screenshots/general.png) | ![Player](screenshots/player.png) |
+| ![Explore](screenshots/search.png) | ![User](screenshots/general.png) | ![Player](screenshots/player.png) |
 
 | Edit Song | Playlist |
 |-----------|----------|
@@ -88,7 +88,7 @@ UI (Compose screens)
 3. Wait for Gradle sync to finish (JDK 17 or newer)
 4. Run the `app` configuration on an emulator or phone (Android 7.0 / API 24 or newer)
 5. Allow notifications when asked so the playback controls show up
-6. Go to Upload and pick some audio files. On an emulator, drag an mp3 onto the emulator window first so there is something to pick.
+6. Go to Create and pick some audio files. On an emulator, drag an mp3 onto the emulator window first so there is something to pick.
 
 ## Team Member Contributions
 | Member | Contributions |

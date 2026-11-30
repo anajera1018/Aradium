@@ -96,7 +96,7 @@ fun SongsTab(viewModel: MusicViewModel, navController: NavController, onlyFavori
             EmptyState("No favorites yet.\nTap the menu on a song to add it.")
         } else {
             EmptyState("No songs yet.", "Upload music") {
-                navController.navigate(Screen.Upload.route)
+                navController.navigate(Screen.Create.route)
             }
         }
         return

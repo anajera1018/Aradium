@@ -60,7 +60,7 @@ fun HomeScreen(viewModel: MusicViewModel, navController: NavController) {
         if (allSongs.isEmpty()) {
             item {
                 EmptyState("Your library is empty.\nUpload some music to get started.", "Upload music") {
-                    navController.navigate(Screen.Upload.route)
+                    navController.navigate(Screen.Create.route)
                 }
             }
         } else {

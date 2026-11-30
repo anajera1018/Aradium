@@ -35,7 +35,7 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 
 @Composable
-fun UploadScreen(viewModel: MusicViewModel, navController: NavController) {
+fun CreateScreen(viewModel: MusicViewModel, navController: NavController) {
     val uploadState by viewModel.uploadState.collectAsState()
     val playerState by viewModel.playerState.collectAsState()
 
