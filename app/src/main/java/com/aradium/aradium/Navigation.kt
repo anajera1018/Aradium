@@ -45,8 +45,8 @@ sealed class Screen(val route: String, val label: String, val icon: ImageVector)
 // Declare and initialize Bottom Items Tabs
 val bottomItems = listOf(Screen.Home, Screen.Library, Screen.Create, Screen.Explore, Screen.User)
 
-// Function for main app screen
 @Composable
+// Function for Main Screen
 fun MainScreen(viewModel: MusicViewModel) {
     // Controls page switching
     val navController = rememberNavController()
@@ -61,7 +61,7 @@ fun MainScreen(viewModel: MusicViewModel) {
     // Finds playing song
     val currentSong = songs?.find { it.id == playerState.currentSongId }
 
-    // Basic page layout
+    // Basic Screen layout
     Scaffold(
         // Bottom bar area
         bottomBar = {

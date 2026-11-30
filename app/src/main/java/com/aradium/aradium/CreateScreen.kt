@@ -1,5 +1,7 @@
+// File Package name
 package com.aradium.aradium
 
+// Import basic tools
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Column
@@ -14,7 +16,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CloudUpload
+import androidx.compose.material.icons.filled.LibraryAdd
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -29,87 +31,129 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 
 @Composable
+// Function for Create Screen
 fun CreateScreen(viewModel: MusicViewModel, navController: NavController) {
+    // Gets upload status
     val uploadState by viewModel.uploadState.collectAsState()
+    // Gets player status
     val playerState by viewModel.playerState.collectAsState()
-
+    // Opens phone file picker, then uploads chosen files
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
         viewModel.uploadSongs(uris)
     }
 
+    // Stacks items vertically
     Column(
+        // Fill screen, add space around edges
         modifier = Modifier
             .fillMaxSize()
             .padding(16.dp) // Layout: space around element
     ) {
-        Text("Upload", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold) // Style: text size (headlineMedium)
-        Spacer(Modifier.height(16.dp)) // Layout: vertical gap
+        // Page title (bold, large text)
+        Text("Create", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+        // Vertical gap
+        Spacer(Modifier.height(16.dp))
 
-        Card(modifier = Modifier.fillMaxWidth()) { // Style: grey box (color/shape from Theme.kt)
+        // Grey box (color/shape from Theme.kt)
+        Card(modifier = Modifier.fillMaxWidth()) {
+            // Stacks box items, centered
             Column(
+                // Full width, space inside box
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(24.dp), // Layout: space around element
-                horizontalAlignment = Alignment.CenterHorizontally // Layout: horizontal alignment
+                    .padding(24.dp),
+                // Center items horizontally
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
+                // Upload icon (theme color, large)
                 Icon(
-                    Icons.Filled.CloudUpload,
+                    Icons.Filled.LibraryAdd,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary, // Style: icon color
-                    modifier = Modifier.size(64.dp) // Layout: element size
+                    // Icon Color
+                    tint = MaterialTheme.colorScheme.primary,
+                    // Element Size
+                    modifier = Modifier.size(64.dp)
                 )
-                Spacer(Modifier.height(8.dp)) // Layout: vertical gap
-                Text(
-                    "Pick audio files from your phone (mp3, m4a, wav, flac, ogg...)",
-                    textAlign = TextAlign.Center // Layout: text alignment
-                )
-                Spacer(Modifier.height(12.dp)) // Layout: vertical gap
-                Button( // Style: filled button
+                // Vertical gap
+                Spacer(Modifier.height(8.dp))
+                // Filled button: opens file picker (off while uploading)
+                Button(
                     onClick = { launcher.launch(arrayOf("audio/*")) },
                     enabled = !uploadState.isLoading
                 ) {
-                    Text("Choose files")
+                    // Button text
+                    Text("Upload Music")
+                }
+                // Vertical gap
+                Spacer(Modifier.height(12.dp))
+                // Title for Supported Formats (bold)
+                Text("Supported Formats", fontWeight = FontWeight.Bold)
+                // List of Supported Formats
+                val formats = listOf("mp3", "m4a", "mka", "aac", "amr", "flac", "ogg", "opus", "wav")
+                // Loop through each format
+                formats.forEach { format ->
+                    // Display format as list (Faded)
+                    Text(" $format", modifier = Modifier.alpha(0.6f))
                 }
             }
         }
 
+        // Vertical gap
         Spacer(Modifier.height(16.dp)) // Layout: vertical gap
 
+        // If uploading
         if (uploadState.isLoading) {
-            Row(verticalAlignment = Alignment.CenterVertically) { // Layout: vertical alignment
-                CircularProgressIndicator(modifier = Modifier.size(24.dp)) // Layout: element size
-                Spacer(Modifier.width(12.dp)) // Layout: horizontal gap
-                Text("Adding songs...")
+            // Lines items up side by side, centered vertically
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                // Element size
+                CircularProgressIndicator(modifier = Modifier.size(24.dp))
+                // Horizontal gap
+                Spacer(Modifier.width(12.dp))
+                // Loading text
+                Text("Adding...")
             }
         }
 
+        // Gets error message (if any)
         val error = uploadState.error
+        // If there is an error
         if (error != null) {
-            Text(error, color = MaterialTheme.colorScheme.error) // Style: text color
+            // Show error in red (error color)
+            Text(error, color = MaterialTheme.colorScheme.error)
         }
 
+        // If songs were just added
         if (uploadState.uploaded.isNotEmpty()) {
-            Row(verticalAlignment = Alignment.CenterVertically) { // Layout: vertical alignment
+            // Lines items up side by side, centered vertically
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                // Bold count of added songs, takes leftover space
                 Text(
-                    "Just added (${uploadState.uploaded.size})",
-                    fontWeight = FontWeight.Bold, // Style: bold text
+                    "Just Added - ${uploadState.uploaded.size}",
+                    // Font Style (Bold)
+                    fontWeight = FontWeight.Bold,
                     modifier = Modifier.weight(1f)
                 )
+                // Text-only button: clears the list
                 TextButton(onClick = { viewModel.clearUploads() }) { Text("Clear") } // Style: text-only button
             }
+            // Scrollable list of added songs
             LazyColumn {
+                // One row per song
                 items(uploadState.uploaded, key = { it.id }) { song ->
+                    // Song row: highlight if playing, tap to play
                     SongRow(
                         song = song,
                         isCurrent = song.id == playerState.currentSongId,
                         onClick = { viewModel.playSongs(listOf(song)) }
                     ) {
+                        // Edit button: opens Edit Song Screen
                         IconButton(onClick = { navController.navigate("edit/${song.id}") }) {
                             Icon(Icons.Filled.Edit, contentDescription = "Edit")
                         }
