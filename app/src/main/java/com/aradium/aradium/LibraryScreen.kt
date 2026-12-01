@@ -555,7 +555,7 @@ fun SongsTab(
             EmptyState("No favorites yet.", icon = Icons.Filled.Favorite)
         } else {
             // Button goes to Create Screen
-            EmptyState("No songs yet.", "Upload music") {
+            EmptyState("No songs yet.", "Upload Music") {
                 navController.navigate(Screen.Create.route)
             }
         }
