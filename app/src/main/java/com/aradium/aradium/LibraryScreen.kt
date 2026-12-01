@@ -16,11 +16,16 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.LibraryBooks
 import androidx.compose.material.icons.automirrored.filled.Sort
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.LibraryMusic
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
@@ -28,6 +33,8 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRow
@@ -44,6 +51,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.font.FontWeight
@@ -94,6 +104,15 @@ fun LibraryScreen(viewModel: MusicViewModel, navController: NavController) {
                     .weight(1f)
                     .padding(16.dp) // Layout: space around element
             )
+            // Three dot menu for selected items: only shown when one or more items are selected
+            if (tabSelected.isNotEmpty()) {
+                SelectionMenu(
+                    selectedTab = selectedTab,
+                    selectedSongs = songs.orEmpty().filter { it.id in tabSelected },
+                    selectedPlaylists = playlists.orEmpty().filter { it.id in tabSelected },
+                    viewModel = viewModel
+                )
+            }
             // Select all: top right corner of the screen, applies to the open tab
             Box(modifier = Modifier.padding(end = 8.dp)) { // Layout: space around element
                 SelectAllCheckbox(
@@ -140,6 +159,202 @@ fun SelectAllCheckbox(selectedCount: Int, totalCount: Int, onToggle: () -> Unit)
         state = state,
         onClick = onToggle
     )
+}
+
+// Three dot menu next to the select-all box. Acts on every selected item in the open tab.
+// Songs tab: Delete All, Add All to, Favorite/Unfavorite All
+// Playlists tab: Delete All
+// Favorites tab: Delete All, Add All to, Unfavorite All
+@Composable
+fun SelectionMenu(
+    selectedTab: Int,
+    selectedSongs: List<Song>,
+    selectedPlaylists: List<Playlist>,
+    viewModel: MusicViewModel
+) {
+    val playlists by viewModel.playlists.collectAsState()
+    var expanded by remember { mutableStateOf(false) }
+    var showPlaylists by remember { mutableStateOf(false) }
+    var showDelete by remember { mutableStateOf(false) }
+    val isPlaylistTab = selectedTab == 1
+    val allFavorited = selectedSongs.isNotEmpty() && selectedSongs.all { it.favorite }
+
+    Box {
+        IconButton(onClick = {
+            showPlaylists = false
+            expanded = true
+        }) {
+            Icon(Icons.Filled.MoreVert, contentDescription = "More")
+        }
+        DropdownMenu(
+            expanded = expanded,
+            onDismissRequest = {
+                expanded = false
+                showPlaylists = false
+            }
+        ) {
+            if (showPlaylists) {
+                // Playlist picker for "Add All to", with a back arrow at the top left
+                IconButton(onClick = { showPlaylists = false }) {
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                }
+                val list = playlists.orEmpty()
+                if (list.isEmpty()) {
+                    DropdownMenuItem(
+                        text = { Text("You don't have any playlists yet.") },
+                        onClick = {},
+                        enabled = false
+                    )
+                }
+                list.forEach { playlist ->
+                    DropdownMenuItem(
+                        text = { Text(playlist.name) },
+                        onClick = {
+                            selectedSongs.forEach { viewModel.addToPlaylist(playlist.id, it.id) }
+                            expanded = false
+                            showPlaylists = false
+                        }
+                    )
+                }
+            } else {
+                DropdownMenuItem(
+                    text = { Text("Delete All") },
+                    leadingIcon = { Icon(Icons.Filled.Delete, null) },
+                    onClick = {
+                        expanded = false
+                        showDelete = true
+                    }
+                )
+                if (!isPlaylistTab) {
+                    DropdownMenuItem(
+                        text = { Text("Add All to") },
+                        leadingIcon = { Icon(Icons.Filled.Add, null) },
+                        onClick = { showPlaylists = true }
+                    )
+                    if (allFavorited) {
+                        DropdownMenuItem(
+                            text = { Text("Unfavorite All") },
+                            leadingIcon = { UnfavoriteIcon() },
+                            onClick = {
+                                expanded = false
+                                selectedSongs.forEach { viewModel.updateSong(it.copy(favorite = false)) }
+                            }
+                        )
+                    } else {
+                        DropdownMenuItem(
+                            text = { Text("Favorite All") },
+                            leadingIcon = { Icon(Icons.Filled.FavoriteBorder, null) },
+                            onClick = {
+                                expanded = false
+                                selectedSongs.forEach { viewModel.updateSong(it.copy(favorite = true)) }
+                            }
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    if (showDelete) {
+        if (isPlaylistTab) {
+            ConfirmDialog(
+                title = "Delete playlists?",
+                message = "${selectedPlaylists.size} playlist(s) will be deleted. Your songs will stay in the library.",
+                onConfirm = {
+                    selectedPlaylists.forEach { viewModel.deletePlaylist(it) }
+                    showDelete = false
+                },
+                onDismiss = { showDelete = false }
+            )
+        } else {
+            ConfirmDialog(
+                title = "Delete songs?",
+                message = "${selectedSongs.size} song(s) will be removed from your library and playlists. The files on your phone are not deleted.",
+                onConfirm = {
+                    selectedSongs.forEach { viewModel.deleteSong(it) }
+                    showDelete = false
+                },
+                onDismiss = { showDelete = false }
+            )
+        }
+    }
+}
+
+// Heart icon with a slash through it (used for "Unfavorite All")
+@Composable
+fun UnfavoriteIcon() {
+    val color = LocalContentColor.current
+    Icon(
+        Icons.Filled.FavoriteBorder,
+        contentDescription = null,
+        modifier = Modifier.drawWithContent {
+            drawContent()
+            drawLine(
+                color = color,
+                start = Offset(size.width * 0.12f, size.height * 0.12f),
+                end = Offset(size.width * 0.88f, size.height * 0.88f),
+                strokeWidth = 2.dp.toPx(), // Style: slash thickness
+                cap = StrokeCap.Round
+            )
+        }
+    )
+}
+
+// Three dot menu for a single playlist in the Playlists tab
+@Composable
+fun PlaylistMenu(playlist: Playlist, viewModel: MusicViewModel) {
+    var expanded by remember { mutableStateOf(false) }
+    var showEdit by remember { mutableStateOf(false) }
+    var showDelete by remember { mutableStateOf(false) }
+
+    Box {
+        IconButton(onClick = { expanded = true }) {
+            Icon(Icons.Filled.MoreVert, contentDescription = "More")
+        }
+        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            DropdownMenuItem(
+                text = { Text("Edit") },
+                leadingIcon = { Icon(Icons.Filled.Edit, null) },
+                onClick = {
+                    expanded = false
+                    showEdit = true
+                }
+            )
+            DropdownMenuItem(
+                text = { Text("Delete") },
+                leadingIcon = { Icon(Icons.Filled.Delete, null) },
+                onClick = {
+                    expanded = false
+                    showDelete = true
+                }
+            )
+        }
+    }
+
+    if (showEdit) {
+        PlaylistDialog(
+            title = "Edit playlist",
+            startName = playlist.name,
+            startDescription = playlist.description,
+            onSave = { name, description ->
+                viewModel.updatePlaylist(playlist.copy(name = name.trim(), description = description.trim()))
+                showEdit = false
+            },
+            onDismiss = { showEdit = false }
+        )
+    }
+
+    if (showDelete) {
+        ConfirmDialog(
+            title = "Delete playlist?",
+            message = "\"${playlist.name}\" will be deleted. Your songs will stay in the library.",
+            onConfirm = {
+                viewModel.deletePlaylist(playlist)
+                showDelete = false
+            },
+            onDismiss = { showDelete = false }
+        )
+    }
 }
 
 @Composable
@@ -214,14 +429,12 @@ fun SongsTab(
                     onClick = { viewModel.playSongs(sorted, index) }
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        if (selected.isNotEmpty()) {
-                            Checkbox(
-                                checked = song.id in selected,
-                                onCheckedChange = { checked ->
-                                    onSelectionChange(if (checked) selectedIds + song.id else selectedIds - song.id)
-                                }
-                            )
-                        }
+                        Checkbox(
+                            checked = song.id in selected,
+                            onCheckedChange = { checked ->
+                                onSelectionChange(if (checked) selectedIds + song.id else selectedIds - song.id)
+                            }
+                        )
                         SongMenu(song, viewModel, navController)
                     }
                 }
@@ -306,14 +519,13 @@ fun PlaylistsTab(
                                     Text(playlist.description, style = MaterialTheme.typography.bodySmall) // Style: text size (bodySmall)
                                 }
                             }
-                            if (selected.isNotEmpty()) {
-                                Checkbox(
-                                    checked = playlist.id in selected,
-                                    onCheckedChange = { checked ->
-                                        onSelectionChange(if (checked) selectedIds + playlist.id else selectedIds - playlist.id)
-                                    }
-                                )
-                            }
+                            Checkbox(
+                                checked = playlist.id in selected,
+                                onCheckedChange = { checked ->
+                                    onSelectionChange(if (checked) selectedIds + playlist.id else selectedIds - playlist.id)
+                                }
+                            )
+                            PlaylistMenu(playlist, viewModel)
                         }
                         HorizontalDivider() // Style: divider line
                     }
