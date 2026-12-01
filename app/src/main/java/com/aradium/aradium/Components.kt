@@ -2,6 +2,8 @@ package com.aradium.aradium
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -51,6 +53,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -317,7 +320,7 @@ fun LoadingState() {
 }
 
 @Composable
-fun EmptyState(message: String, buttonText: String? = null, icon: ImageVector = Icons.Filled.MusicNote, onClick: () -> Unit = {}) {
+fun EmptyState(message: String, buttonText: String? = null, icon: ImageVector = Icons.Filled.MusicNote, iconSize: Dp = 64.dp, onClick: () -> Unit = {}) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -329,7 +332,7 @@ fun EmptyState(message: String, buttonText: String? = null, icon: ImageVector = 
             icon,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.primary, // Style: icon color
-            modifier = Modifier.size(64.dp) // Layout: element size
+            modifier = Modifier.size(iconSize) // Layout: element size
         )
         Spacer(Modifier.height(12.dp)) // Layout: vertical gap
         Text(message, textAlign = TextAlign.Center) // Layout: text alignment
@@ -349,9 +352,44 @@ fun MiniPlayer(song: Song, playerState: PlayerState, viewModel: MusicViewModel, 
             } else {
                 0f
             }
+            // Spot while dragging the bar (0 to 1, null when not dragging)
+            var dragFraction by remember { mutableStateOf<Float?>(null) }
+            // Song length (used to turn bar spot into time)
+            val duration = playerState.duration
             LinearProgressIndicator( // Style: thin progress line
-                progress = { progress },
-                modifier = Modifier.fillMaxWidth()
+                // Show drag spot while dragging, else real progress
+                progress = { dragFraction ?: progress },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    // Tap on bar: jump to that spot
+                    .pointerInput(duration) {
+                        detectTapGestures { offset ->
+                            if (duration > 0) {
+                                val fraction = (offset.x / size.width).coerceIn(0f, 1f)
+                                viewModel.seekTo((fraction * duration).toLong())
+                            }
+                        }
+                    }
+                    // Drag along bar: move spot, jump there on release
+                    .pointerInput(duration) {
+                        detectHorizontalDragGestures(
+                            onDragStart = { offset ->
+                                dragFraction = (offset.x / size.width).coerceIn(0f, 1f)
+                            },
+                            onDragEnd = {
+                                val fraction = dragFraction
+                                if (fraction != null && duration > 0) {
+                                    viewModel.seekTo((fraction * duration).toLong())
+                                }
+                                dragFraction = null
+                            },
+                            onDragCancel = { dragFraction = null },
+                            onHorizontalDrag = { change, dx ->
+                                change.consume()
+                                dragFraction = ((dragFraction ?: 0f) + dx / size.width).coerceIn(0f, 1f)
+                            }
+                        )
+                    }
             )
             Row(
                 modifier = Modifier

@@ -29,6 +29,7 @@ import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.LibraryMusic
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.MusicNote
+import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
@@ -185,11 +186,13 @@ fun SelectAllCheckbox(selectedCount: Int, totalCount: Int, onToggle: () -> Unit)
 // Three dot menu for all checked items in the open tab
 // Songs/Favorites: Delete All, Add All To, Favorite/Unfavorite All
 // Playlists: Delete All
+// onRemoveAll: only given on Playlist Screen, adds "Remove All" option first
 fun SelectionMenu(
     selectedTab: Int,
     selectedSongs: List<Song>,
     selectedPlaylists: List<Playlist>,
-    viewModel: MusicViewModel
+    viewModel: MusicViewModel,
+    onRemoveAll: (() -> Unit)? = null
 ) {
     // Gets playlist list
     val playlists by viewModel.playlists.collectAsState()
@@ -265,6 +268,17 @@ fun SelectionMenu(
 
             // Main menu page
             } else {
+                // Remove All: takes checked songs out of this playlist (Playlist Screen only)
+                if (onRemoveAll != null) {
+                    DropdownMenuItem(
+                        text = { Text("Remove All") },
+                        leadingIcon = { Icon(Icons.Filled.Remove, null) },
+                        onClick = {
+                            expanded = false
+                            onRemoveAll()
+                        }
+                    )
+                }
                 // Delete All: opens delete popup
                 DropdownMenuItem(
                     text = { Text("Delete All") },
@@ -395,8 +409,9 @@ fun SortButton(label: String, options: Map<String, String>, onPick: (String) -> 
 }
 
 @Composable
-// Three dot menu for one song: Edit, Delete, Add To, Favorite/Unfavorite
-fun LibrarySongMenu(song: Song, viewModel: MusicViewModel, navController: NavController) {
+// Three dot menu for one song: Edit, (Remove), Delete, Add To, Favorite/Unfavorite
+// onRemove: only given on Playlist Screen, adds "Remove" option
+fun LibrarySongMenu(song: Song, viewModel: MusicViewModel, navController: NavController, onRemove: (() -> Unit)? = null) {
     // Is menu open
     var expanded by remember { mutableStateOf(false) }
     // Is playlist picker popup open
@@ -421,6 +436,17 @@ fun LibrarySongMenu(song: Song, viewModel: MusicViewModel, navController: NavCon
                     navController.navigate("edit/${song.id}")
                 }
             )
+            // Remove: takes song out of this playlist (Playlist Screen only)
+            if (onRemove != null) {
+                DropdownMenuItem(
+                    text = { Text("Remove") },
+                    leadingIcon = { Icon(Icons.Filled.Remove, null) },
+                    onClick = {
+                        expanded = false
+                        onRemove()
+                    }
+                )
+            }
             // Delete: opens delete popup
             DropdownMenuItem(
                 text = { Text("Delete") },
