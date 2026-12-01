@@ -2,6 +2,7 @@ package com.aradium.aradium
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -15,10 +16,14 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -36,6 +41,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
@@ -64,6 +70,10 @@ fun EditSongScreen(viewModel: MusicViewModel, navController: NavController, song
     var description by rememberSaveable(current.id) { mutableStateOf(current.description) }
     var favorite by rememberSaveable(current.id) { mutableStateOf(current.favorite) }
     var showDelete by remember { mutableStateOf(false) }
+    var showPlaylists by remember { mutableStateOf(false) }
+    var addedPlaylist by rememberSaveable(current.id) { mutableStateOf<String?>(null) }
+    var showCreatePlaylist by remember { mutableStateOf(false) }
+    val playlists by viewModel.playlists.collectAsState()
 
     val coverLauncher = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
         if (uri != null) {
@@ -97,29 +107,81 @@ fun EditSongScreen(viewModel: MusicViewModel, navController: NavController, song
         }
 
         Spacer(Modifier.height(12.dp)) // Layout: vertical gap
-        OutlinedTextField(value = title, onValueChange = { title = it }, label = { Text("Name") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+        OutlinedTextField(value = title, onValueChange = { title = it }, label = { Text("Title") }, singleLine = true, modifier = Modifier.fillMaxWidth())
         OutlinedTextField(value = artist, onValueChange = { artist = it }, label = { Text("Artist") }, singleLine = true, modifier = Modifier.fillMaxWidth())
         OutlinedTextField(value = album, onValueChange = { album = it }, label = { Text("Album") }, singleLine = true, modifier = Modifier.fillMaxWidth())
         OutlinedTextField(value = genre, onValueChange = { genre = it }, label = { Text("Genre") }, singleLine = true, modifier = Modifier.fillMaxWidth())
         OutlinedTextField(value = date, onValueChange = { date = it }, label = { Text("Date") }, singleLine = true, modifier = Modifier.fillMaxWidth())
         OutlinedTextField(value = description, onValueChange = { description = it }, label = { Text("Description") }, minLines = 3, modifier = Modifier.fillMaxWidth())
 
+        // Add this song to one of the user's playlists
+        Spacer(Modifier.height(8.dp)) // Layout: vertical gap
+        Box {
+            OutlinedButton( // Style: outlined button
+                onClick = { showPlaylists = true },
+                shape = RectangleShape // Style: sharp corners
+            ) {
+                val picked = addedPlaylist
+                if (picked == null) {
+                    Icon(Icons.Filled.Add, contentDescription = null)
+                    Spacer(Modifier.width(4.dp)) // Layout: horizontal gap
+                    Text("Add To")
+                } else {
+                    Text(picked) // Name of the playlist the song was just added to
+                }
+            }
+            DropdownMenu(expanded = showPlaylists, onDismissRequest = { showPlaylists = false }) {
+                val list = playlists.orEmpty()
+                if (list.isEmpty()) {
+                    DropdownMenuItem(
+                        text = { Text("You don't have any playlists yet.") },
+                        onClick = {},
+                        enabled = false
+                    )
+                }
+                list.forEach { playlist ->
+                    DropdownMenuItem(
+                        text = { Text(playlist.name) },
+                        onClick = {
+                            viewModel.addToPlaylist(playlist.id, current.id)
+                            addedPlaylist = playlist.name
+                            showPlaylists = false
+                        }
+                    )
+                }
+                // Create a new playlist from here
+                DropdownMenuItem(
+                    text = { Text("Playlist") },
+                    leadingIcon = { Icon(Icons.Filled.Add, null) },
+                    onClick = {
+                        showPlaylists = false
+                        showCreatePlaylist = true
+                    }
+                )
+            }
+        }
+
         Row(verticalAlignment = Alignment.CenterVertically) { // Layout: vertical alignment
-            Checkbox(checked = favorite, onCheckedChange = { favorite = it })
+            IconButton(onClick = { favorite = !favorite }) {
+                Icon(
+                    if (favorite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
+                    contentDescription = if (favorite) "Unfavorite" else "Favorite"
+                )
+            }
             Text("Favorite")
         }
 
         Spacer(Modifier.height(8.dp)) // Layout: vertical gap
         Card(modifier = Modifier.fillMaxWidth()) { // Style: grey box (color/shape from Theme.kt)
             Column(modifier = Modifier.padding(16.dp)) { // Layout: space around element
-                Text("Find song info online", fontWeight = FontWeight.Bold) // Style: bold text
+                Text("Find song info online.", fontWeight = FontWeight.Bold) // Style: bold text
                 Text("Uses the name and artist above.", style = MaterialTheme.typography.bodySmall) // Style: text size (bodySmall)
                 Spacer(Modifier.height(8.dp)) // Layout: vertical gap
                 OutlinedButton( // Style: outlined button
                     onClick = { viewModel.lookupSong(title, artist) },
                     enabled = !lookupState.isLoading && title.isNotBlank()
                 ) {
-                    Text("Search online")
+                    Text("Search Online")
                 }
                 if (lookupState.isLoading) {
                     CircularProgressIndicator(modifier = Modifier.size(24.dp)) // Layout: element size
@@ -176,6 +238,19 @@ fun EditSongScreen(viewModel: MusicViewModel, navController: NavController, song
             OutlinedButton(onClick = { showDelete = true }) { Text("Delete") } // Style: outlined button
         }
         Spacer(Modifier.height(16.dp)) // Layout: vertical gap
+    }
+
+    if (showCreatePlaylist) {
+        PlaylistDialog(
+            title = "Add Playlist",
+            startName = "",
+            startDescription = "",
+            onSave = { name, description ->
+                viewModel.createPlaylist(name, description)
+                showCreatePlaylist = false
+            },
+            onDismiss = { showCreatePlaylist = false }
+        )
     }
 
     if (showDelete) {

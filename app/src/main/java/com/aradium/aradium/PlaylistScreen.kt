@@ -117,10 +117,10 @@ fun PlaylistScreen(viewModel: MusicViewModel, navController: NavController, play
                 modifier = Modifier.weight(1f)
             )
             IconButton(onClick = { showEdit = true }) {
-                Icon(Icons.Filled.Edit, contentDescription = "Edit playlist")
+                Icon(Icons.Filled.Edit, contentDescription = "Edit Playlist")
             }
             IconButton(onClick = { showDelete = true }) {
-                Icon(Icons.Filled.Delete, contentDescription = "Delete playlist")
+                Icon(Icons.Filled.Delete, contentDescription = "Delete Playlist")
             }
         }
         if (current.description.isNotBlank()) {
@@ -205,7 +205,7 @@ fun PlaylistScreen(viewModel: MusicViewModel, navController: NavController, play
 
     if (showEdit) {
         PlaylistDialog(
-            title = "Edit playlist",
+            title = "Edit Playlist",
             startName = current.name,
             startDescription = current.description,
             onSave = { name, description ->
@@ -218,7 +218,7 @@ fun PlaylistScreen(viewModel: MusicViewModel, navController: NavController, play
 
     if (showDelete) {
         ConfirmDialog(
-            title = "Delete playlist?",
+            title = "Delete Playlist?",
             message = "\"${current.name}\" will be deleted. Your songs will stay in the library.",
             onConfirm = {
                 showDelete = false
