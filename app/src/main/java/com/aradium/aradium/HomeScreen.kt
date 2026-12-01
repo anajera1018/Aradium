@@ -26,6 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import androidx.navigation.NavGraph.Companion.findStartDestination
 
 @Composable
 fun HomeScreen(viewModel: MusicViewModel, navController: NavController) {
@@ -60,7 +61,14 @@ fun HomeScreen(viewModel: MusicViewModel, navController: NavController) {
         if (allSongs.isEmpty()) {
             item {
                 EmptyState("Your library is empty.\nUpload some music to get started.", "Upload music") {
-                    navController.navigate(Screen.Create.route)
+                    // Open Create like a tab, so tapping Home again returns here
+                    navController.navigate(Screen.Create.route) {
+                        popUpTo(navController.graph.findStartDestination().id) {
+                            saveState = true
+                        }
+                        launchSingleTop = true
+                        restoreState = true
+                    }
                 }
             }
         } else {

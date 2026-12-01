@@ -61,6 +61,7 @@ import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import androidx.navigation.NavGraph.Companion.findStartDestination
 
 // Sort options: saved key -> name shown on screen
 val sortNames = mapOf(
@@ -198,6 +199,8 @@ fun SelectionMenu(
     var showPlaylists by remember { mutableStateOf(false) }
     // Is delete popup open
     var showDelete by remember { mutableStateOf(false) }
+    // Is "new playlist" popup open
+    var showCreatePlaylist by remember { mutableStateOf(false) }
     // True if on Playlists tab
     val isPlaylistTab = selectedTab == 1
     // True if every checked song is a favorite
@@ -249,6 +252,16 @@ fun SelectionMenu(
                         }
                     )
                 }
+                // "+ Playlist": opens "new playlist" popup
+                DropdownMenuItem(
+                    text = { Text("Playlist") },
+                    leadingIcon = { Icon(Icons.Filled.Add, null) },
+                    onClick = {
+                        expanded = false
+                        showPlaylists = false
+                        showCreatePlaylist = true
+                    }
+                )
 
             // Main menu page
             } else {
@@ -306,6 +319,21 @@ fun SelectionMenu(
             },
             // No: close popup
             onDismiss = { showDelete = false }
+        )
+    }
+
+    // If "new playlist" popup is open
+    if (showCreatePlaylist) {
+        // Empty form: save creates playlist
+        PlaylistDialog(
+            title = "Add Playlist",
+            startName = "",
+            startDescription = "",
+            onSave = { name, description ->
+                viewModel.createPlaylist(name, description)
+                showCreatePlaylist = false
+            },
+            onDismiss = { showCreatePlaylist = false }
         )
     }
 }
@@ -556,7 +584,14 @@ fun SongsTab(
         } else {
             // Button goes to Create Screen
             EmptyState("No songs yet.", "Upload Music") {
-                navController.navigate(Screen.Create.route)
+                // Open Create like a tab, so tapping Library again returns here
+                navController.navigate(Screen.Create.route) {
+                    popUpTo(navController.graph.findStartDestination().id) {
+                        saveState = true
+                    }
+                    launchSingleTop = true
+                    restoreState = true
+                }
             }
         }
         return

@@ -27,6 +27,7 @@ import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.SkipNext
+import androidx.compose.material.icons.filled.SkipPrevious
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -364,6 +365,9 @@ fun MiniPlayer(song: Song, playerState: PlayerState, viewModel: MusicViewModel, 
                 Column(modifier = Modifier.weight(1f)) {
                     Text(song.title, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis) // Style: bold text
                     Text(song.artist, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis) // Style: text size (bodySmall)
+                }
+                IconButton(onClick = { viewModel.previous() }) {
+                    Icon(Icons.Filled.SkipPrevious, contentDescription = "Previous")
                 }
                 IconButton(onClick = { viewModel.togglePlay() }) {
                     Icon(
