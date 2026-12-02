@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="Theme.Aradium" parent="android:Theme.Material.NoActionBar">
-        <!-- Style: background shown while the app is starting -->
-        <item name="android:windowBackground">@color/black</item>
+        <!-- Style: background shown while the app is starting (white in light mode, black in dark mode) -->
+        <item name="android:windowBackground">@color/logo_background</item>
     </style>
 </resources>

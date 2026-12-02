@@ -4,4 +4,7 @@
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
     <color name="grey">#FF9E9E9E</color>
+    <!-- Style: logo colors in LIGHT mode (loading screen). Dark mode colors are in values-night/colors.xml -->
+    <color name="logo_background">#FFFFFFFF</color>
+    <color name="logo_foreground">#FF000000</color>
 </resources>

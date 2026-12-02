@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Style: logo colors in DARK mode (loading screen) -->
+    <color name="logo_background">#FF000000</color>
+    <color name="logo_foreground">#FFFFFFFF</color>
+</resources>

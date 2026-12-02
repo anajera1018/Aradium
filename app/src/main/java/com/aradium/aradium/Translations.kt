@@ -223,8 +223,8 @@ private val table: Map<String, List<String>> = mapOf(
     // User screen: Account + Settings
     "Account" to listOf("Cuenta", "Compte", "Konto", "Conta", "Account", "Аккаунт", "账户", "アカウント", "계정"),
     "Guest" to listOf("Invitado", "Invité", "Gast", "Convidado", "Ospite", "Гость", "访客", "ゲスト", "게스트"),
-    "Your name" to listOf("Tu nombre", "Votre nom", "Dein Name", "Seu nome", "Il tuo nome", "Ваше имя", "你的名字", "あなたの名前", "내 이름"),
-    "Save name" to listOf("Guardar nombre", "Enregistrer le nom", "Namen speichern", "Salvar nome", "Salva nome", "Сохранить имя", "保存名字", "名前を保存", "이름 저장"),
+    "Your Name" to listOf("Tu Nombre", "Votre Nom", "Dein Name", "Seu Nome", "Il Tuo Nome", "Ваше Имя", "你的名字", "あなたの名前", "당신의 이름"),
+    "Save Name" to listOf("Guardar Nombre", "Enregistrer le Nom", "Namen Speichern", "Salvar Nome", "Salva Nome", "Сохранить Имя", "保存名字", "名前を保存", "이름 저장"),
     "Settings" to listOf("Ajustes", "Paramètres", "Einstellungen", "Configurações", "Impostazioni", "Настройки", "设置", "設定", "설정"),
     "Dark mode" to listOf("Modo oscuro", "Mode sombre", "Dunkelmodus", "Modo escuro", "Modalità scura", "Тёмная тема", "深色模式", "ダークモード", "다크 모드"),
     "Language" to listOf("Idioma", "Langue", "Sprache", "Idioma", "Lingua", "Язык", "语言", "言語", "언어"),
@@ -258,6 +258,8 @@ private val table: Map<String, List<String>> = mapOf(
     "Other - %s" to listOf("Otros - %s", "Autre - %s", "Sonstiges - %s", "Outros - %s", "Altro - %s", "Прочее - %s", "其他 - %s", "その他 - %s", "기타 - %s"),
     "Total - %s" to listOf("Total - %s", "Total - %s", "Gesamt - %s", "Total - %s", "Totale - %s", "Всего - %s", "总计 - %s", "合計 - %s", "합계 - %s"),
     // User screen: About
+    // App name: same in every language (spelled out in each language's own letters where needed)
+    "Aradium" to listOf("Aradium", "Aradium", "Aradium", "Aradium", "Aradium", "Арадиум", "阿拉迪乌姆", "アラディウム", "아라디움"),
     "About" to listOf("Acerca de", "À propos", "Über", "Sobre", "Informazioni", "О приложении", "关于", "このアプリについて", "정보"),
     "Version 1.0" to listOf("Versión 1.0", "Version 1.0", "Version 1.0", "Versão 1.0", "Versione 1.0", "Версия 1.0", "版本 1.0", "バージョン 1.0", "버전 1.0"),
     "Created By Anthony I. Najera" to listOf("Creado por Anthony I. Najera", "Créé par Anthony I. Najera", "Erstellt von Anthony I. Najera", "Criado por Anthony I. Najera", "Creato da Anthony I. Najera", "Автор: Anthony I. Najera", "由 Anthony I. Najera 创建", "作成者：Anthony I. Najera", "제작: Anthony I. Najera"),

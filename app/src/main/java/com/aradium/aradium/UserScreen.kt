@@ -186,14 +186,14 @@ fun UserScreen(viewModel: MusicViewModel) {
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
-                    label = { Text(t("Your name")) },
+                    label = { Text(t("Your Name")) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
                 // Vertical gap
                 Spacer(Modifier.height(8.dp))
                 // Save button: saves typed name
-                Button(onClick = { viewModel.setUserName(name) }) { Text(t("Save name")) }
+                Button(onClick = { viewModel.setUserName(name) }) { Text(t("Save Name")) }
             }
         }
 
@@ -307,7 +307,7 @@ fun UserScreen(viewModel: MusicViewModel) {
             // Stacks box items, space inside box
             Column(modifier = Modifier.padding(16.dp)) {
                 // App name (bold)
-                Text("Aradium", fontWeight = FontWeight.Bold)
+                Text(t("Aradium"), fontWeight = FontWeight.Bold)
                 // App info
                 Text(t("Version 1.0"))
                 Text(t("© 2027"))

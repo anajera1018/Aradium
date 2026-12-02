@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Aradium" parent="android:Theme.Material.NoActionBar">
+        <!-- Style: background shown while the app is starting (white in light mode, black in dark mode) -->
+        <item name="android:windowBackground">@color/logo_background</item>
+        <!-- Style: Android 12+ start screen: plain background, the logo and name are drawn by LoadingScreen.kt -->
+        <item name="android:windowSplashScreenBackground">@color/logo_background</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@android:color/transparent</item>
+    </style>
+</resources>

@@ -1,17 +1,16 @@
 package com.aradium.aradium
 
 import android.app.Application
-import android.content.ComponentName
+import android.app.UiModeManager
 import android.net.Uri
-import androidx.core.content.ContextCompat
+import android.os.Build
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.media3.common.AudioAttributes
+import androidx.media3.common.C
 import androidx.media3.common.MediaItem
-import androidx.media3.common.MediaMetadata
 import androidx.media3.common.Player
-import androidx.media3.session.MediaController
-import androidx.media3.session.SessionToken
-import com.google.common.util.concurrent.ListenableFuture
+import androidx.media3.exoplayer.ExoPlayer
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -65,45 +64,58 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
     private val _lookupState = MutableStateFlow(LookupState())
     val lookupState: StateFlow<LookupState> = _lookupState.asStateFlow()
 
-    private var controllerFuture: ListenableFuture<MediaController>? = null
-    private var controller: MediaController? = null
+    private var controller: ExoPlayer? = null
 
     init {
-        connectToService()
+        createPlayer()
         viewModelScope.launch {
             while (true) {
                 updatePlayerState()
                 delay(500)
             }
         }
+        // Keep the app's light/dark mode in sync with the Dark mode setting,
+        // so the start screen and loading screen match it next time the app opens
+        viewModelScope.launch {
+            settingsStore.settings.collect { applyNightMode(it.darkMode) }
+        }
     }
 
-    private fun connectToService() {
-        val app = getApplication<Application>()
-        val token = SessionToken(app, ComponentName(app, PlaybackService::class.java))
-        val future = MediaController.Builder(app, token).buildAsync()
-        controllerFuture = future
-        future.addListener({
-            try {
-                val mediaController = future.get()
-                controller = mediaController
-                mediaController.addListener(object : Player.Listener {
-                    override fun onEvents(player: Player, events: Player.Events) {
-                        updatePlayerState()
-                    }
+    // Android 12+: tells the phone which mode this app uses (start screen colors follow it)
+    private fun applyNightMode(dark: Boolean) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            val uiModeManager = getApplication<Application>().getSystemService(UiModeManager::class.java)
+            uiModeManager?.setApplicationNightMode(
+                if (dark) UiModeManager.MODE_NIGHT_YES else UiModeManager.MODE_NIGHT_NO
+            )
+        }
+    }
 
-                    override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
-                        val id = mediaItem?.mediaId?.toLongOrNull()
-                        if (id != null) {
-                            viewModelScope.launch { repository.markPlayed(id) }
-                        }
-                    }
-                })
+    private fun createPlayer() {
+        val app = getApplication<Application>()
+        val audioAttributes = AudioAttributes.Builder()
+            .setUsage(C.USAGE_MEDIA)
+            .setContentType(C.AUDIO_CONTENT_TYPE_MUSIC)
+            .build()
+        val player = ExoPlayer.Builder(app)
+            .setAudioAttributes(audioAttributes, true)
+            .setHandleAudioBecomingNoisy(true)
+            .setWakeMode(C.WAKE_MODE_LOCAL)
+            .build()
+        controller = player
+        player.addListener(object : Player.Listener {
+            override fun onEvents(player: Player, events: Player.Events) {
                 updatePlayerState()
-            } catch (e: Exception) {
-                controller = null
             }
-        }, ContextCompat.getMainExecutor(app))
+
+            override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+                val id = mediaItem?.mediaId?.toLongOrNull()
+                if (id != null) {
+                    viewModelScope.launch { repository.markPlayed(id) }
+                }
+            }
+        })
+        updatePlayerState()
     }
 
     private fun updatePlayerState() {
@@ -126,16 +138,9 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
         val player = controller ?: return
         if (list.isEmpty()) return
         val items = list.map { song ->
-            val metadata = MediaMetadata.Builder()
-                .setTitle(song.title)
-                .setArtist(song.artist)
-                .setAlbumTitle(song.album)
-                .setArtworkUri(song.coverUri?.let { Uri.parse(it) })
-                .build()
             MediaItem.Builder()
                 .setMediaId(song.id.toString())
                 .setUri(Uri.parse(song.uri))
-                .setMediaMetadata(metadata)
                 .build()
         }
         player.setMediaItems(items, startIndex.coerceIn(0, items.size - 1), 0)
@@ -319,7 +324,7 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     override fun onCleared() {
-        controllerFuture?.let { MediaController.releaseFuture(it) }
+        controller?.release()
         controller = null
         super.onCleared()
     }
