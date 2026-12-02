@@ -74,7 +74,7 @@ private val table: Map<String, List<String>> = mapOf(
     // Explore screen
     "Search" to listOf("Buscar", "Rechercher", "Suchen", "Pesquisar", "Cerca", "Поиск", "搜索", "検索", "검색"),
     "Songs, artists, albums, playlists" to listOf("Canciones, artistas, álbumes, listas", "Titres, artistes, albums, playlists", "Songs, Künstler, Alben, Playlists", "Músicas, artistas, álbuns, playlists", "Brani, artisti, album, playlist", "Песни, исполнители, альбомы, плейлисты", "歌曲、艺人、专辑、歌单", "曲、アーティスト、アルバム、プレイリスト", "노래, 아티스트, 앨범, 재생목록"),
-    "Search your music library" to listOf("Busca en tu biblioteca de música", "Recherchez dans votre bibliothèque", "Durchsuche deine Musikbibliothek", "Pesquise sua biblioteca de músicas", "Cerca nella tua libreria musicale", "Поиск по вашей музыке", "搜索你的音乐库", "ライブラリを検索", "음악 보관함 검색"),
+    "Explore your music library" to listOf("Explora tu biblioteca de música", "Explorez votre bibliothèque musicale", "Entdecke deine Musikbibliothek", "Explore sua biblioteca de músicas", "Esplora la tua libreria musicale", "Исследуйте свою музыкальную библиотеку", "探索你的音乐库", "音楽ライブラリを探索", "음악 보관함 탐색"),
     "No results for \"%s\"" to listOf("Sin resultados para \"%s\"", "Aucun résultat pour « %s »", "Keine Ergebnisse für „%s“", "Nenhum resultado para \"%s\"", "Nessun risultato per \"%s\"", "Нет результатов для «%s»", "没有找到“%s”的结果", "「%s」の結果はありません", "\"%s\"에 대한 결과 없음"),
     "Playlists" to listOf("Listas", "Playlists", "Playlists", "Playlists", "Playlist", "Плейлисты", "歌单", "プレイリスト", "재생목록"),
     "Songs" to listOf("Canciones", "Titres", "Songs", "Músicas", "Brani", "Песни", "歌曲", "曲", "노래"),

@@ -1,5 +1,7 @@
+// File Package name
 package com.aradium.aradium
 
+// Import basic tools
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -33,34 +35,50 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 
 @Composable
+// Function for Explore Screen
 fun ExploreScreen(viewModel: MusicViewModel, navController: NavController) {
+    // Gets song list
     val songs by viewModel.songs.collectAsState()
+    // Gets playlist list
     val playlists by viewModel.playlists.collectAsState()
+    // Gets player status
     val playerState by viewModel.playerState.collectAsState()
+    // Text typed in search box (kept when leaving screen)
     var query by rememberSaveable { mutableStateOf("") }
 
+    // Typed text without extra spaces
     val text = query.trim()
+    // Songs matching title, artist, album, or genre (none if box empty)
     val songResults = if (text.isBlank()) emptyList() else (songs ?: emptyList()).filter {
         it.title.contains(text, ignoreCase = true) ||
             it.artist.contains(text, ignoreCase = true) ||
             it.album.contains(text, ignoreCase = true) ||
             it.genre.contains(text, ignoreCase = true)
     }
+    // Playlists matching name (none if box empty)
     val playlistResults = if (text.isBlank()) emptyList() else (playlists ?: emptyList()).filter {
         it.name.contains(text, ignoreCase = true)
     }
 
+    // Stacks items vertically
     Column(
+        // Fill screen, add space around edges
         modifier = Modifier
             .fillMaxSize()
-            .padding(16.dp) // Layout: space around element
+            .padding(16.dp)
     ) {
-        Text(t("Search"), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold) // Style: text size (headlineMedium)
+        // Page title (bold, large text)
+        Text(t("Explore"), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+
+        // Search box (one line, full width)
         OutlinedTextField(
             value = query,
             onValueChange = { query = it },
+            // Grey hint text when empty
             placeholder = { Text(t("Songs, artists, albums, playlists")) },
+            // Search icon on left
             leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
+            // X button on right (only if text typed): clears box
             trailingIcon = {
                 if (query.isNotEmpty()) {
                     IconButton(onClick = { query = "" }) {
@@ -69,45 +87,63 @@ fun ExploreScreen(viewModel: MusicViewModel, navController: NavController) {
                 }
             },
             singleLine = true,
+            // Full width, space above/below
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(vertical = 12.dp) // Layout: space around element
+                .padding(vertical = 12.dp)
         )
 
+        // Nothing typed: show starting message
         if (text.isBlank()) {
-            EmptyState("Search your music library")
+            EmptyState("Explore your music library", icon = Icons.Filled.Search)
+        // Nothing found: show "No results" message
         } else if (songResults.isEmpty() && playlistResults.isEmpty()) {
-            EmptyState(t("No results for \"%s\"", text))
+            EmptyState(t("No results for \"%s\"", text), icon = Icons.Filled.Search)
+        // Results found: show scrollable list
         } else {
             LazyColumn {
+                // Playlist results (only if any)
                 if (playlistResults.isNotEmpty()) {
+                    // "Playlists" heading
                     item { SectionTitle("Playlists") }
+                    // One row per playlist
                     items(playlistResults, key = { "p" + it.id }) { playlist ->
+                        // Playlist row: tap to open playlist
                         Row(
+                            // Full width, tappable, space above/below
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clickable { navController.navigate("playlist/${playlist.id}") }
-                                .padding(vertical = 10.dp), // Layout: space around element
-                            verticalAlignment = Alignment.CenterVertically // Layout: vertical alignment
+                                .padding(vertical = 10.dp),
+                            // Center items vertically
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
+                            // Playlist icon (theme color)
                             Icon(
                                 Icons.AutoMirrored.Filled.QueueMusic,
                                 contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary // Style: icon color
+                                tint = MaterialTheme.colorScheme.primary
                             )
-                            Spacer(Modifier.width(16.dp)) // Layout: horizontal gap
+                            // Horizontal gap
+                            Spacer(Modifier.width(16.dp))
+                            // Playlist name
                             Text(playlist.name)
                         }
                     }
                 }
+                // Song results (only if any)
                 if (songResults.isNotEmpty()) {
+                    // "Songs" heading
                     item { SectionTitle("Songs") }
+                    // One row per song
                     itemsIndexed(songResults, key = { _, song -> "s" + song.id }) { index, song ->
+                        // Song row: tap to play results from this song
                         SongRow(
                             song = song,
                             isCurrent = song.id == playerState.currentSongId,
                             onClick = { viewModel.playSongs(songResults, index) }
                         ) {
+                            // Three-dot menu for the song
                             SongMenu(song, viewModel, navController)
                         }
                     }
