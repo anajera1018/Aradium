@@ -21,6 +21,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material.icons.filled.LibraryMusic
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
@@ -110,7 +111,7 @@ fun EditSongScreen(viewModel: MusicViewModel, navController: NavController, song
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
             }
             // Page title (bold, large text)
-            Text("Edit Song", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+            Text(t("Edit Song"), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
         }
 
         // Vertical gap
@@ -125,10 +126,10 @@ fun EditSongScreen(viewModel: MusicViewModel, navController: NavController, song
             // Cover buttons, stacked
             Column {
                 // Filled button: pick new cover
-                Button(onClick = { coverLauncher.launch("image/*") }) { Text("Change cover") }
+                Button(onClick = { coverLauncher.launch("image/*") }) { Text(t("Change cover")) }
                 // Text-only button: remove cover (only if song has one)
                 if (current.coverUri != null) {
-                    TextButton(onClick = { viewModel.setCover(current, null) }) { Text("Remove cover") }
+                    TextButton(onClick = { viewModel.setCover(current, null) }) { Text(t("Remove cover")) }
                 }
             }
         }
@@ -146,7 +147,7 @@ fun EditSongScreen(viewModel: MusicViewModel, navController: NavController, song
         OutlinedTextField(
             value = description,
             onValueChange = { description = it },
-            label = { Text("Description") },
+            label = { Text(t("Description")) },
             minLines = 3,
             modifier = Modifier.fillMaxWidth()
         )
@@ -167,7 +168,7 @@ fun EditSongScreen(viewModel: MusicViewModel, navController: NavController, song
                     Icon(Icons.Filled.Add, contentDescription = null)
                     // Horizontal gap
                     Spacer(Modifier.width(4.dp))
-                    Text("Add To")
+                    Text(t("Add To"))
                 // Already added: show that playlist's name
                 } else {
                     Text(picked)
@@ -181,7 +182,7 @@ fun EditSongScreen(viewModel: MusicViewModel, navController: NavController, song
                 // If no playlists, show greyed-out message
                 if (list.isEmpty()) {
                     DropdownMenuItem(
-                        text = { Text("You don't have any playlists yet.") },
+                        text = { Text(t("You don't have any playlists yet.")) },
                         onClick = {},
                         enabled = false
                     )
@@ -190,6 +191,8 @@ fun EditSongScreen(viewModel: MusicViewModel, navController: NavController, song
                 list.forEach { playlist ->
                     DropdownMenuItem(
                         text = { Text(playlist.name) },
+                        // Playlist cover (music icon if none)
+                        leadingIcon = { SongCover(playlist.coverUri, 32.dp, Icons.Filled.LibraryMusic) },
                         onClick = {
                             viewModel.addToPlaylist(playlist.id, current.id)
                             addedPlaylist = playlist.name
@@ -199,7 +202,7 @@ fun EditSongScreen(viewModel: MusicViewModel, navController: NavController, song
                 }
                 // "+ Playlist": opens "new playlist" popup
                 DropdownMenuItem(
-                    text = { Text("Playlist") },
+                    text = { Text(t("Playlist")) },
                     leadingIcon = { Icon(Icons.Filled.Add, null) },
                     onClick = {
                         showPlaylists = false
@@ -218,7 +221,7 @@ fun EditSongScreen(viewModel: MusicViewModel, navController: NavController, song
                     contentDescription = if (favorite) "Unfavorite" else "Favorite"
                 )
             }
-            Text("Favorite")
+            Text(t("Favorite"))
         }
 
         // Vertical gap
@@ -229,9 +232,9 @@ fun EditSongScreen(viewModel: MusicViewModel, navController: NavController, song
             // Stacks box items, space inside box
             Column(modifier = Modifier.padding(16.dp)) {
                 // Box title (bold)
-                Text("Find song info online.", fontWeight = FontWeight.Bold)
+                Text(t("Find song info online."), fontWeight = FontWeight.Bold)
                 // Hint (small text)
-                Text("Uses the name and artist above.", style = MaterialTheme.typography.bodySmall)
+                Text(t("Uses the name and artist above."), style = MaterialTheme.typography.bodySmall)
                 // Vertical gap
                 Spacer(Modifier.height(8.dp))
                 // Outlined button: search online (off while searching or no title)
@@ -239,7 +242,7 @@ fun EditSongScreen(viewModel: MusicViewModel, navController: NavController, song
                     onClick = { viewModel.lookupSong(title, artist) },
                     enabled = !lookupState.isLoading && title.isNotBlank()
                 ) {
-                    Text("Search Online")
+                    Text(t("Search Online"))
                 }
 
                 // If searching, show small spinner
@@ -250,7 +253,7 @@ fun EditSongScreen(viewModel: MusicViewModel, navController: NavController, song
                 // If there is an error, show it in red
                 val error = lookupState.error
                 if (error != null) {
-                    Text(error, color = MaterialTheme.colorScheme.error)
+                    Text(t(error), color = MaterialTheme.colorScheme.error)
                 }
 
                 // If a result was found
@@ -281,7 +284,7 @@ fun EditSongScreen(viewModel: MusicViewModel, navController: NavController, song
                         // Clear search result
                         viewModel.clearLookup()
                     }) {
-                        Text("Use this info")
+                        Text(t("Use this info"))
                     }
                 }
             }
@@ -309,12 +312,12 @@ fun EditSongScreen(viewModel: MusicViewModel, navController: NavController, song
                 )
                 navController.popBackStack()
             }) {
-                Text("Save")
+                Text(t("Save"))
             }
             // Horizontal gap
             Spacer(Modifier.width(8.dp))
             // Outlined button: opens delete popup
-            OutlinedButton(onClick = { showDelete = true }) { Text("Delete") }
+            OutlinedButton(onClick = { showDelete = true }) { Text(t("Delete")) }
         }
 
         // Vertical gap at bottom
@@ -341,7 +344,7 @@ fun EditSongScreen(viewModel: MusicViewModel, navController: NavController, song
         // Ask before deleting: yes deletes song and goes back
         ConfirmDialog(
             title = "Delete song?",
-            message = "\"${current.title}\" will be removed from your library and playlists.",
+            message = t("\"%s\" will be removed from your library and playlists.", current.title),
             onConfirm = {
                 showDelete = false
                 viewModel.deleteSong(current)
@@ -358,7 +361,7 @@ private fun SongTextField(label: String, value: String, onValueChange: (String) 
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
-        label = { Text(label) },
+        label = { Text(t(label)) },
         singleLine = true,
         modifier = Modifier.fillMaxWidth()
     )

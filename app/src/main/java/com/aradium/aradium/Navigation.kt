@@ -99,7 +99,7 @@ fun MainScreen(viewModel: MusicViewModel) {
                             // Tab Icon
                             icon = { Icon(screen.icon, contentDescription = screen.label) },
                             // Tab Text
-                            label = { Text(screen.label) }
+                            label = { Text(t(screen.label)) }
                         )
                     }
                 }

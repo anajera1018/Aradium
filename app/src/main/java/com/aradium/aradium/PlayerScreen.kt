@@ -21,6 +21,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material.icons.filled.LibraryMusic
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Repeat
@@ -138,7 +139,7 @@ fun PlayerScreen(viewModel: MusicViewModel, navController: NavController) {
                     // If no playlists, show greyed-out message
                     if (list.isEmpty()) {
                         DropdownMenuItem(
-                            text = { Text("You don't have any playlists yet.") },
+                            text = { Text(t("You don't have any playlists yet.")) },
                             onClick = {},
                             enabled = false
                         )
@@ -147,6 +148,8 @@ fun PlayerScreen(viewModel: MusicViewModel, navController: NavController) {
                     list.forEach { playlist ->
                         DropdownMenuItem(
                             text = { Text(playlist.name) },
+                            // Playlist cover (music icon if none)
+                            leadingIcon = { SongCover(playlist.coverUri, 32.dp, Icons.Filled.LibraryMusic) },
                             onClick = {
                                 viewModel.addToPlaylist(playlist.id, song.id)
                                 showPlaylists = false
@@ -155,7 +158,7 @@ fun PlayerScreen(viewModel: MusicViewModel, navController: NavController) {
                     }
                     // "+ Playlist": opens "new playlist" popup
                     DropdownMenuItem(
-                        text = { Text("Playlist") },
+                        text = { Text(t("Playlist")) },
                         leadingIcon = { Icon(Icons.Filled.Add, null) },
                         onClick = {
                             showPlaylists = false

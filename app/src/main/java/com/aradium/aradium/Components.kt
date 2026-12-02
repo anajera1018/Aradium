@@ -15,15 +15,16 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.PlaylistAdd
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material.icons.filled.LibraryMusic
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.Pause
@@ -146,63 +147,82 @@ fun SongCard(song: Song, onClick: () -> Unit) {
 fun SongMenu(song: Song, viewModel: MusicViewModel, navController: NavController) {
     var expanded by remember { mutableStateOf(false) }
     var showPlaylists by remember { mutableStateOf(false) }
+    var showCreatePlaylist by remember { mutableStateOf(false) }
     var showDelete by remember { mutableStateOf(false) }
 
     Box {
-        IconButton(onClick = { expanded = true }) {
+        IconButton(onClick = {
+            showPlaylists = false
+            expanded = true
+        }) {
             Icon(Icons.Filled.MoreVert, contentDescription = "More")
         }
-        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            DropdownMenuItem(
-                text = { Text("Edit") },
-                leadingIcon = { Icon(Icons.Filled.Edit, null) },
-                onClick = {
-                    expanded = false
-                    navController.navigate("edit/${song.id}")
-                }
-            )
-            DropdownMenuItem(
-                text = { Text(if (song.favorite) "Remove from favorites" else "Add to favorites") },
-                leadingIcon = { Icon(if (song.favorite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder, null) },
-                onClick = {
-                    expanded = false
-                    viewModel.toggleFavorite(song)
-                }
-            )
-            DropdownMenuItem(
-                text = { Text("Add to playlist") },
-                leadingIcon = { Icon(Icons.AutoMirrored.Filled.PlaylistAdd, null) },
-                onClick = {
-                    expanded = false
-                    showPlaylists = true
-                }
-            )
-            DropdownMenuItem(
-                text = { Text("Delete") },
-                leadingIcon = { Icon(Icons.Filled.Delete, null) },
-                onClick = {
-                    expanded = false
-                    showDelete = true
-                }
-            )
+        DropdownMenu(
+            expanded = expanded,
+            onDismissRequest = {
+                expanded = false
+                showPlaylists = false
+            }
+        ) {
+            // Playlist picker page
+            if (showPlaylists) {
+                PlaylistPickerItems(
+                    viewModel = viewModel,
+                    onBack = { showPlaylists = false },
+                    onPick = { playlist ->
+                        viewModel.addToPlaylist(playlist.id, song.id)
+                        expanded = false
+                        showPlaylists = false
+                    },
+                    onNewPlaylist = {
+                        expanded = false
+                        showPlaylists = false
+                        showCreatePlaylist = true
+                    }
+                )
+            // Main menu page
+            } else {
+                DropdownMenuItem(
+                    text = { Text(t("Edit")) },
+                    leadingIcon = { Icon(Icons.Filled.Edit, null) },
+                    onClick = {
+                        expanded = false
+                        navController.navigate("edit/${song.id}")
+                    }
+                )
+                DropdownMenuItem(
+                    text = { Text(t(if (song.favorite) "Remove from favorites" else "Add to favorites")) },
+                    leadingIcon = { Icon(if (song.favorite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder, null) },
+                    onClick = {
+                        expanded = false
+                        viewModel.toggleFavorite(song)
+                    }
+                )
+                DropdownMenuItem(
+                    text = { Text(t("Add to playlist")) },
+                    leadingIcon = { Icon(Icons.AutoMirrored.Filled.PlaylistAdd, null) },
+                    onClick = { showPlaylists = true }
+                )
+                DropdownMenuItem(
+                    text = { Text(t("Delete")) },
+                    leadingIcon = { Icon(Icons.Filled.Delete, null) },
+                    onClick = {
+                        expanded = false
+                        showDelete = true
+                    }
+                )
+            }
         }
     }
 
-    if (showPlaylists) {
-        AddToPlaylistDialog(
-            viewModel = viewModel,
-            onPick = { playlist ->
-                viewModel.addToPlaylist(playlist.id, song.id)
-                showPlaylists = false
-            },
-            onDismiss = { showPlaylists = false }
-        )
+    if (showCreatePlaylist) {
+        AddPlaylistDialog(viewModel) { showCreatePlaylist = false }
     }
 
     if (showDelete) {
         ConfirmDialog(
             title = "Delete song?",
-            message = "\"${song.title}\" will be removed from your library and playlists. The file on your phone is not deleted.",
+            message = t("\"%s\" will be removed from your library and playlists. The file on your phone is not deleted.", song.title),
             onConfirm = {
                 viewModel.deleteSong(song)
                 showDelete = false
@@ -213,51 +233,59 @@ fun SongMenu(song: Song, viewModel: MusicViewModel, navController: NavController
 }
 
 @Composable
-fun AddToPlaylistDialog(viewModel: MusicViewModel, onPick: (Playlist) -> Unit, onDismiss: () -> Unit) {
+// Playlist picker page inside a three dot menu: Back, playlists, + Playlist
+fun PlaylistPickerItems(
+    viewModel: MusicViewModel,
+    onBack: () -> Unit,
+    onPick: (Playlist) -> Unit,
+    onNewPlaylist: () -> Unit
+) {
+    // Gets playlist list
     val playlists by viewModel.playlists.collectAsState()
-    val list = playlists ?: emptyList()
-    var showCreate by remember { mutableStateOf(false) }
-
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text("Add to playlist") },
-        text = {
-            if (list.isEmpty()) {
-                Text("You don't have any playlists yet.")
-            } else {
-                LazyColumn {
-                    items(list) { playlist ->
-                        Text(
-                            playlist.name,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable { onPick(playlist) }
-                                .padding(vertical = 12.dp) // Layout: space around element
-                        )
-                    }
-                }
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = { showCreate = true }) { Text("New playlist") } // Style: text-only button
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") } // Style: text-only button
-        }
-    )
-
-    if (showCreate) {
-        PlaylistDialog(
-            title = "New playlist",
-            startName = "",
-            startDescription = "",
-            onSave = { name, description ->
-                viewModel.createPlaylist(name, description)
-                showCreate = false
-            },
-            onDismiss = { showCreate = false }
+    // Back arrow: return to main menu
+    IconButton(onClick = onBack) {
+        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+    }
+    // Playlist list (empty if none)
+    val list = playlists.orEmpty()
+    // If no playlists, show greyed-out message
+    if (list.isEmpty()) {
+        DropdownMenuItem(
+            text = { Text(t("You don't have any playlists yet.")) },
+            onClick = {},
+            enabled = false
         )
     }
+    // One item per playlist
+    list.forEach { playlist ->
+        DropdownMenuItem(
+            text = { Text(playlist.name) },
+            // Playlist cover (music icon if none)
+            leadingIcon = { SongCover(playlist.coverUri, 32.dp, Icons.Filled.LibraryMusic) },
+            onClick = { onPick(playlist) }
+        )
+    }
+    // "+ Playlist": opens "new playlist" popup
+    DropdownMenuItem(
+        text = { Text(t("Playlist")) },
+        leadingIcon = { Icon(Icons.Filled.Add, null) },
+        onClick = onNewPlaylist
+    )
+}
+
+@Composable
+// "Add Playlist" popup: empty form, save creates playlist
+fun AddPlaylistDialog(viewModel: MusicViewModel, onDismiss: () -> Unit) {
+    PlaylistDialog(
+        title = "Add Playlist",
+        startName = "",
+        startDescription = "",
+        onSave = { name, description ->
+            viewModel.createPlaylist(name, description)
+            onDismiss()
+        },
+        onDismiss = onDismiss
+    )
 }
 
 @Composable
@@ -273,30 +301,30 @@ fun PlaylistDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(title) },
+        title = { Text(t(title)) },
         text = {
             Column {
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
-                    label = { Text("Name") },
+                    label = { Text(t("Name")) },
                     singleLine = true
                 )
                 Spacer(Modifier.height(8.dp)) // Layout: vertical gap
                 OutlinedTextField(
                     value = description,
                     onValueChange = { description = it },
-                    label = { Text("Description") }
+                    label = { Text(t("Description")) }
                 )
             }
         },
         confirmButton = {
             TextButton(onClick = { onSave(name, description) }, enabled = name.isNotBlank()) { // Style: text-only button
-                Text("Save")
+                Text(t("Save"))
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") } // Style: text-only button
+            TextButton(onClick = onDismiss) { Text(t("Cancel")) } // Style: text-only button
         }
     )
 }
@@ -305,10 +333,10 @@ fun PlaylistDialog(
 fun ConfirmDialog(title: String, message: String, onConfirm: () -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(title) },
-        text = { Text(message) },
-        confirmButton = { TextButton(onClick = onConfirm) { Text("Yes") } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } }
+        title = { Text(t(title)) },
+        text = { Text(t(message)) },
+        confirmButton = { TextButton(onClick = onConfirm) { Text(t("Yes")) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(t("Cancel")) } }
     )
 }
 
@@ -335,10 +363,10 @@ fun EmptyState(message: String, buttonText: String? = null, icon: ImageVector = 
             modifier = Modifier.size(iconSize) // Layout: element size
         )
         Spacer(Modifier.height(12.dp)) // Layout: vertical gap
-        Text(message, textAlign = TextAlign.Center) // Layout: text alignment
+        Text(t(message), textAlign = TextAlign.Center) // Layout: text alignment
         if (buttonText != null) {
             Spacer(Modifier.height(12.dp)) // Layout: vertical gap
-            Button(onClick = onClick) { Text(buttonText) } // Style: filled button
+            Button(onClick = onClick) { Text(t(buttonText)) } // Style: filled button
         }
     }
 }
@@ -424,7 +452,7 @@ fun MiniPlayer(song: Song, playerState: PlayerState, viewModel: MusicViewModel, 
 @Composable
 fun SectionTitle(text: String) {
     Text(
-        text,
+        t(text),
         style = MaterialTheme.typography.titleLarge, // Style: text size (titleLarge)
         fontWeight = FontWeight.Bold, // Style: bold text
         modifier = Modifier.padding(top = 16.dp, bottom = 8.dp) // Layout: space around element

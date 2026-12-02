@@ -13,6 +13,30 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
+// Storage used, in bytes: songs, artwork, everything else
+data class StorageInfo(val songs: Long, val artwork: Long, val other: Long) {
+    val total: Long get() = songs + artwork + other
+}
+
+// Bytes split into number + unit in current language (e.g. "12.3", "Mb")
+fun sizeParts(bytes: Long): Pair<String, String> {
+    val units = listOf("B", "Kb", "Mb", "Gb")
+    var size = bytes.toDouble()
+    var unit = 0
+    while (size >= 1024 && unit < units.size - 1) {
+        size /= 1024
+        unit++
+    }
+    val number = if (unit == 0) bytes.toString() else String.format(Locale.US, "%.1f", size)
+    return number to t(units[unit])
+}
+
+// Bytes as easy-to-read size (e.g. "12.3 Mb")
+fun formatSize(bytes: Long): String {
+    val (number, unit) = sizeParts(bytes)
+    return "$number $unit"
+}
+
 class MusicRepository(private val context: Context) {
 
     private val dao = MusicDatabase.getDatabase(context).musicDao()
@@ -116,6 +140,47 @@ class MusicRepository(private val context: Context) {
             file.outputStream().use { output -> input.copyTo(output) }
         }
         Uri.fromFile(file).toString()
+    }
+
+    // Adds up storage used by songs, artwork, and app data (runs in background)
+    suspend fun calculateStorage(songs: List<Song>, playlists: List<Playlist>): StorageInfo = withContext(Dispatchers.IO) {
+        // Songs: size of each uploaded audio file
+        val songBytes = songs.sumOf { sizeOf(it.uri) }
+        // Artwork saved inside the app (cover_*.jpg files)
+        val savedCovers = context.filesDir.listFiles { file -> file.name.startsWith("cover_") }.orEmpty()
+        // Artwork picked from phone (playlist covers, not copied into app)
+        val pickedCovers = (songs.map { it.coverUri } + playlists.map { it.coverUri })
+            .filterNotNull()
+            .filter { it.startsWith("content:") }
+            .distinct()
+        val artworkBytes = savedCovers.sumOf { it.length() } + pickedCovers.sumOf { sizeOf(it) }
+        // Everything else: song/playlist database, settings, image cache
+        val databaseDir = context.getDatabasePath("x").parentFile
+        val otherBytes = folderSize(databaseDir) + folderSize(File(context.filesDir, "datastore")) + folderSize(context.cacheDir)
+        StorageInfo(songBytes, artworkBytes, otherBytes)
+    }
+
+    // Size of one file from its link (0 if missing or online)
+    private fun sizeOf(uriString: String?): Long {
+        if (uriString == null) return 0L
+        return try {
+            val uri = Uri.parse(uriString)
+            when (uri.scheme) {
+                "file" -> File(uri.path ?: return 0L).length()
+                "content" -> context.contentResolver.query(uri, arrayOf(OpenableColumns.SIZE), null, null, null)?.use { cursor ->
+                    if (cursor.moveToFirst() && !cursor.isNull(0)) cursor.getLong(0) else 0L
+                } ?: 0L
+                else -> 0L
+            }
+        } catch (e: Exception) {
+            0L
+        }
+    }
+
+    // Total size of every file in a folder (and its sub-folders)
+    private fun folderSize(folder: File?): Long {
+        if (folder == null || !folder.exists()) return 0L
+        return folder.walkTopDown().filter { it.isFile }.sumOf { it.length() }
     }
 
     suspend fun lookupSong(title: String, artist: String): SongInfo? {

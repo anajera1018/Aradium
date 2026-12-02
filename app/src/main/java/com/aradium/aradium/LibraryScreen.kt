@@ -111,7 +111,7 @@ fun LibraryScreen(viewModel: MusicViewModel, navController: NavController) {
         ) {
             // Page title (bold, large), takes leftover space
             Text(
-                "Library",
+                t("Library"),
                 style = MaterialTheme.typography.headlineMedium,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier
@@ -155,7 +155,7 @@ fun LibraryScreen(viewModel: MusicViewModel, navController: NavController) {
                 Tab(
                     selected = selectedTab == index,
                     onClick = { selectedTab = index },
-                    text = { Text(name) }
+                    text = { Text(t(name)) }
                 )
             }
         }
@@ -239,7 +239,7 @@ fun SelectionMenu(
                 // If no playlists, show greyed-out message
                 if (list.isEmpty()) {
                     DropdownMenuItem(
-                        text = { Text("You don't have any playlists yet.") },
+                        text = { Text(t("You don't have any playlists yet.")) },
                         onClick = {},
                         enabled = false
                     )
@@ -248,6 +248,8 @@ fun SelectionMenu(
                 list.forEach { playlist ->
                     DropdownMenuItem(
                         text = { Text(playlist.name) },
+                        // Playlist cover (music icon if none)
+                        leadingIcon = { SongCover(playlist.coverUri, 32.dp, Icons.Filled.LibraryMusic) },
                         onClick = {
                             selectedSongs.forEach { viewModel.addToPlaylist(playlist.id, it.id) }
                             expanded = false
@@ -257,7 +259,7 @@ fun SelectionMenu(
                 }
                 // "+ Playlist": opens "new playlist" popup
                 DropdownMenuItem(
-                    text = { Text("Playlist") },
+                    text = { Text(t("Playlist")) },
                     leadingIcon = { Icon(Icons.Filled.Add, null) },
                     onClick = {
                         expanded = false
@@ -271,7 +273,7 @@ fun SelectionMenu(
                 // Remove All: takes checked songs out of this playlist (Playlist Screen only)
                 if (onRemoveAll != null) {
                     DropdownMenuItem(
-                        text = { Text("Remove All") },
+                        text = { Text(t("Remove All")) },
                         leadingIcon = { Icon(Icons.Filled.Remove, null) },
                         onClick = {
                             expanded = false
@@ -281,7 +283,7 @@ fun SelectionMenu(
                 }
                 // Delete All: opens delete popup
                 DropdownMenuItem(
-                    text = { Text("Delete All") },
+                    text = { Text(t("Delete All")) },
                     leadingIcon = { Icon(Icons.Filled.Delete, null) },
                     onClick = {
                         expanded = false
@@ -292,13 +294,13 @@ fun SelectionMenu(
                 if (!isPlaylistTab) {
                     // Add All To: switches to playlist picker
                     DropdownMenuItem(
-                        text = { Text("Add All To") },
+                        text = { Text(t("Add All To")) },
                         leadingIcon = { Icon(Icons.Filled.Add, null) },
                         onClick = { showPlaylists = true }
                     )
                     // Favorite/Unfavorite All: flips every checked song
                     DropdownMenuItem(
-                        text = { Text(if (allFavorited) "Unfavorite All" else "Favorite All") },
+                        text = { Text(t(if (allFavorited) "Unfavorite All" else "Favorite All")) },
                         leadingIcon = {
                             if (allFavorited) UnfavoriteIcon() else Icon(Icons.Filled.FavoriteBorder, null)
                         },
@@ -318,9 +320,9 @@ fun SelectionMenu(
         ConfirmDialog(
             title = if (isPlaylistTab) "Delete selected playlists?" else "Delete selected songs?",
             message = if (isPlaylistTab) {
-                "All ${selectedPlaylists.size} selected playlist(s) will be deleted. Your songs will stay in the library."
+                t("All %s selected playlist(s) will be deleted. Your songs will stay in the library.", selectedPlaylists.size)
             } else {
-                "All ${selectedSongs.size} selected song(s) will be removed from your library and playlists. The files on your device will not be deleted."
+                t("All %s selected song(s) will be removed from your library and playlists. The files on your device will not be deleted.", selectedSongs.size)
             },
             // Yes: delete checked items, close popup
             onConfirm = {
@@ -390,14 +392,14 @@ fun SortButton(label: String, options: Map<String, String>, onPick: (String) -> 
             Icon(Icons.AutoMirrored.Filled.Sort, contentDescription = null)
             // Horizontal gap
             Spacer(Modifier.width(4.dp))
-            Text(label)
+            Text(t(label))
         }
         // Pop-up list of sort options
         DropdownMenu(expanded = showSortMenu, onDismissRequest = { showSortMenu = false }) {
             // One item per option: picks it, closes menu
             options.forEach { (key, name) ->
                 DropdownMenuItem(
-                    text = { Text(name) },
+                    text = { Text(t(name)) },
                     onClick = {
                         onPick(key)
                         showSortMenu = false
@@ -414,82 +416,105 @@ fun SortButton(label: String, options: Map<String, String>, onPick: (String) -> 
 fun LibrarySongMenu(song: Song, viewModel: MusicViewModel, navController: NavController, onRemove: (() -> Unit)? = null) {
     // Is menu open
     var expanded by remember { mutableStateOf(false) }
-    // Is playlist picker popup open
+    // Is menu showing playlist picker
     var showPlaylists by remember { mutableStateOf(false) }
+    // Is "new playlist" popup open
+    var showCreatePlaylist by remember { mutableStateOf(false) }
     // Is delete popup open
     var showDelete by remember { mutableStateOf(false) }
 
     // Holds button and its menu
     Box {
-        // Three dot button: opens menu
-        IconButton(onClick = { expanded = true }) {
+        // Three dot button: opens main menu
+        IconButton(onClick = {
+            showPlaylists = false
+            expanded = true
+        }) {
             Icon(Icons.Filled.MoreVert, contentDescription = "More")
         }
         // Pop-up menu
-        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            // Edit: opens Edit Song Screen
-            DropdownMenuItem(
-                text = { Text("Edit") },
-                leadingIcon = { Icon(Icons.Filled.Edit, null) },
-                onClick = {
-                    expanded = false
-                    navController.navigate("edit/${song.id}")
-                }
-            )
-            // Remove: takes song out of this playlist (Playlist Screen only)
-            if (onRemove != null) {
+        DropdownMenu(
+            expanded = expanded,
+            // Tap outside: close and reset
+            onDismissRequest = {
+                expanded = false
+                showPlaylists = false
+            }
+        ) {
+            // Playlist picker page: Back, playlists, + Playlist
+            if (showPlaylists) {
+                PlaylistPickerItems(
+                    viewModel = viewModel,
+                    onBack = { showPlaylists = false },
+                    // Pick a playlist: add song, close menu
+                    onPick = { playlist ->
+                        viewModel.addToPlaylist(playlist.id, song.id)
+                        expanded = false
+                        showPlaylists = false
+                    },
+                    // "+ Playlist": close menu, open popup
+                    onNewPlaylist = {
+                        expanded = false
+                        showPlaylists = false
+                        showCreatePlaylist = true
+                    }
+                )
+
+            // Main menu page
+            } else {
+                // Edit: opens Edit Song Screen
                 DropdownMenuItem(
-                    text = { Text("Remove") },
-                    leadingIcon = { Icon(Icons.Filled.Remove, null) },
+                    text = { Text(t("Edit")) },
+                    leadingIcon = { Icon(Icons.Filled.Edit, null) },
                     onClick = {
                         expanded = false
-                        onRemove()
+                        navController.navigate("edit/${song.id}")
+                    }
+                )
+                // Remove: takes song out of this playlist (Playlist Screen only)
+                if (onRemove != null) {
+                    DropdownMenuItem(
+                        text = { Text(t("Remove")) },
+                        leadingIcon = { Icon(Icons.Filled.Remove, null) },
+                        onClick = {
+                            expanded = false
+                            onRemove()
+                        }
+                    )
+                }
+                // Delete: opens delete popup
+                DropdownMenuItem(
+                    text = { Text(t("Delete")) },
+                    leadingIcon = { Icon(Icons.Filled.Delete, null) },
+                    onClick = {
+                        expanded = false
+                        showDelete = true
+                    }
+                )
+                // Add To: switches to playlist picker
+                DropdownMenuItem(
+                    text = { Text(t("Add To")) },
+                    leadingIcon = { Icon(Icons.Filled.Add, null) },
+                    onClick = { showPlaylists = true }
+                )
+                // Favorite/Unfavorite: flips favorite
+                DropdownMenuItem(
+                    text = { Text(t(if (song.favorite) "Unfavorite" else "Favorite")) },
+                    leadingIcon = {
+                        if (song.favorite) UnfavoriteIcon() else Icon(Icons.Filled.FavoriteBorder, null)
+                    },
+                    onClick = {
+                        expanded = false
+                        viewModel.toggleFavorite(song)
                     }
                 )
             }
-            // Delete: opens delete popup
-            DropdownMenuItem(
-                text = { Text("Delete") },
-                leadingIcon = { Icon(Icons.Filled.Delete, null) },
-                onClick = {
-                    expanded = false
-                    showDelete = true
-                }
-            )
-            // Add To: opens playlist picker
-            DropdownMenuItem(
-                text = { Text("Add To") },
-                leadingIcon = { Icon(Icons.Filled.Add, null) },
-                onClick = {
-                    expanded = false
-                    showPlaylists = true
-                }
-            )
-            // Favorite/Unfavorite: flips favorite
-            DropdownMenuItem(
-                text = { Text(if (song.favorite) "Unfavorite" else "Favorite") },
-                leadingIcon = {
-                    if (song.favorite) UnfavoriteIcon() else Icon(Icons.Filled.FavoriteBorder, null)
-                },
-                onClick = {
-                    expanded = false
-                    viewModel.toggleFavorite(song)
-                }
-            )
         }
     }
 
-    // If playlist picker is open
-    if (showPlaylists) {
-        // Pick a playlist: add song, close popup
-        AddToPlaylistDialog(
-            viewModel = viewModel,
-            onPick = { playlist ->
-                viewModel.addToPlaylist(playlist.id, song.id)
-                showPlaylists = false
-            },
-            onDismiss = { showPlaylists = false }
-        )
+    // If "new playlist" popup is open
+    if (showCreatePlaylist) {
+        AddPlaylistDialog(viewModel) { showCreatePlaylist = false }
     }
 
     // If delete popup is open
@@ -497,7 +522,7 @@ fun LibrarySongMenu(song: Song, viewModel: MusicViewModel, navController: NavCon
         // Ask before deleting song
         ConfirmDialog(
             title = "Delete song?",
-            message = "\"${song.title}\" will be removed from your library and playlists. The file on your phone is not deleted.",
+            message = t("\"%s\" will be removed from your library and playlists. The file on your phone is not deleted.", song.title),
             onConfirm = {
                 viewModel.deleteSong(song)
                 showDelete = false
@@ -527,7 +552,7 @@ fun PlaylistMenu(playlist: Playlist, viewModel: MusicViewModel) {
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             // Edit: opens edit popup
             DropdownMenuItem(
-                text = { Text("Edit") },
+                text = { Text(t("Edit")) },
                 leadingIcon = { Icon(Icons.Filled.Edit, null) },
                 onClick = {
                     expanded = false
@@ -536,7 +561,7 @@ fun PlaylistMenu(playlist: Playlist, viewModel: MusicViewModel) {
             )
             // Delete: opens delete popup
             DropdownMenuItem(
-                text = { Text("Delete") },
+                text = { Text(t("Delete")) },
                 leadingIcon = { Icon(Icons.Filled.Delete, null) },
                 onClick = {
                     expanded = false
@@ -566,7 +591,7 @@ fun PlaylistMenu(playlist: Playlist, viewModel: MusicViewModel) {
         // Ask before deleting playlist
         ConfirmDialog(
             title = "Delete Playlist?",
-            message = "\"${playlist.name}\" will be deleted. Your songs will stay in the library.",
+            message = t("\"%s\" will be deleted. Your songs will stay in the library.", playlist.name),
             onConfirm = {
                 viewModel.deletePlaylist(playlist)
                 showDelete = false
@@ -639,7 +664,7 @@ fun SongsTab(
         ) {
             // Song count, takes leftover space
             Text(
-                if (onlyFavorites) "${sorted.size} Favorited" else "${sorted.size} Songs",
+                if (onlyFavorites) t("%s Favorited", sorted.size) else t("%s Songs", sorted.size),
                 modifier = Modifier.weight(1f)
             )
             // Sort button: saves picked order
@@ -752,7 +777,7 @@ fun PlaylistsTab(
                 Icon(Icons.Filled.Add, contentDescription = null)
                 // Horizontal gap
                 Spacer(Modifier.width(4.dp))
-                Text("Playlist")
+                Text(t("Playlist"))
             }
             // Push sort button to the right
             Spacer(Modifier.weight(1f))

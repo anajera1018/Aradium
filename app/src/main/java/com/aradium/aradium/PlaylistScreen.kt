@@ -329,7 +329,7 @@ fun PlaylistScreen(viewModel: MusicViewModel, navController: NavController, play
         }
         // Song count (small)
         Text(
-            "${songs.size} songs",
+            t("%s songs", songs.size),
             style = MaterialTheme.typography.bodySmall,
             modifier = Modifier.padding(start = 12.dp)
         )
@@ -344,7 +344,7 @@ fun PlaylistScreen(viewModel: MusicViewModel, navController: NavController, play
             // Filled button: play songs in shown order (off if empty)
             Button(onClick = { viewModel.playSongs(shownSongs) }, enabled = songs.isNotEmpty()) {
                 Icon(Icons.Filled.PlayArrow, contentDescription = null)
-                Text("Play")
+                Text(t("Play"))
             }
             // Horizontal gap
             Spacer(Modifier.width(8.dp))
@@ -357,7 +357,7 @@ fun PlaylistScreen(viewModel: MusicViewModel, navController: NavController, play
             // Outlined button: opens add songs popup
             OutlinedButton(onClick = { showAddSongs = true }) {
                 Icon(Icons.Filled.Add, contentDescription = null)
-                Text("Add")
+                Text(t("Add"))
             }
             // Push menu + select all box to the far right
             Spacer(Modifier.weight(1f))
@@ -395,14 +395,14 @@ fun PlaylistScreen(viewModel: MusicViewModel, navController: NavController, play
                     Icon(Icons.AutoMirrored.Filled.Sort, contentDescription = null)
                     // Horizontal gap
                     Spacer(Modifier.width(4.dp))
-                    Text(playlistSortNames[sortOrder] ?: "Sort")
+                    Text(t(playlistSortNames[sortOrder] ?: "Sort"))
                 }
                 // Pop-up sort menu
                 DropdownMenu(expanded = showSortMenu, onDismissRequest = { showSortMenu = false }) {
                     // One item per sort: pick it, close menu
                     playlistSortNames.forEach { (key, name) ->
                         DropdownMenuItem(
-                            text = { Text(name) },
+                            text = { Text(t(name)) },
                             onClick = {
                                 sortOrder = key
                                 showSortMenu = false
@@ -506,7 +506,7 @@ fun PlaylistScreen(viewModel: MusicViewModel, navController: NavController, play
         // Ask before deleting: yes deletes playlist and goes back
         ConfirmDialog(
             title = "Delete Playlist?",
-            message = "\"${current.name}\" will be deleted. Your songs will stay in the library.",
+            message = t("\"%s\" will be deleted. Your songs will stay in the library.", current.name),
             onConfirm = {
                 showDelete = false
                 viewModel.deletePlaylist(current)
@@ -535,11 +535,11 @@ fun AddSongsDialog(viewModel: MusicViewModel, playlistId: Long, playlistSongs: L
     // Popup window
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Add songs") },
+        title = { Text(t("Add songs")) },
         text = {
             // If nothing left to add, show message
             if (available.isEmpty()) {
-                Text("No more songs to add.")
+                Text(t("No more songs to add."))
             } else {
                 // Scrollable list of songs
                 LazyColumn {
@@ -571,7 +571,7 @@ fun AddSongsDialog(viewModel: MusicViewModel, playlistId: Long, playlistSongs: L
         },
         // Text-only button: closes popup
         confirmButton = {
-            TextButton(onClick = onDismiss) { Text("Done") }
+            TextButton(onClick = onDismiss) { Text(t("Done")) }
         }
     )
 }

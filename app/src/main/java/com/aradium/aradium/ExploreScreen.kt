@@ -55,11 +55,11 @@ fun ExploreScreen(viewModel: MusicViewModel, navController: NavController) {
             .fillMaxSize()
             .padding(16.dp) // Layout: space around element
     ) {
-        Text("Search", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold) // Style: text size (headlineMedium)
+        Text(t("Search"), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold) // Style: text size (headlineMedium)
         OutlinedTextField(
             value = query,
             onValueChange = { query = it },
-            placeholder = { Text("Songs, artists, albums, playlists") },
+            placeholder = { Text(t("Songs, artists, albums, playlists")) },
             leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
             trailingIcon = {
                 if (query.isNotEmpty()) {
@@ -77,7 +77,7 @@ fun ExploreScreen(viewModel: MusicViewModel, navController: NavController) {
         if (text.isBlank()) {
             EmptyState("Search your music library")
         } else if (songResults.isEmpty() && playlistResults.isEmpty()) {
-            EmptyState("No results for \"$text\"")
+            EmptyState(t("No results for \"%s\"", text))
         } else {
             LazyColumn {
                 if (playlistResults.isNotEmpty()) {

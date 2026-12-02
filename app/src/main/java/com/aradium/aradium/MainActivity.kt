@@ -9,6 +9,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -30,6 +31,9 @@ class MainActivity : ComponentActivity() {
                     permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
                 }
             }
+
+            // Use saved language for all app text
+            SideEffect { appLanguage = settings.language }
 
             AradiumTheme(darkTheme = settings.darkMode) { // Style: applies colors/shapes/fonts from Theme.kt
                 MainScreen(viewModel)

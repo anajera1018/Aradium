@@ -57,7 +57,7 @@ fun CreateScreen(viewModel: MusicViewModel, navController: NavController) {
             .padding(16.dp) // Layout: space around element
     ) {
         // Page title (bold, large text)
-        Text("Create", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+        Text(t("Create"), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
         // Vertical gap
         Spacer(Modifier.height(16.dp))
 
@@ -89,12 +89,12 @@ fun CreateScreen(viewModel: MusicViewModel, navController: NavController) {
                     enabled = !uploadState.isLoading
                 ) {
                     // Button text
-                    Text("Upload Music")
+                    Text(t("Upload Music"))
                 }
                 // Vertical gap
                 Spacer(Modifier.height(12.dp))
                 // Title for Supported Formats (bold)
-                Text("Supported Formats", fontWeight = FontWeight.Bold)
+                Text(t("Supported Formats"), fontWeight = FontWeight.Bold)
                 // List of Supported Formats
                 val formats = listOf("mp3", "m4a", "mka", "aac", "amr", "flac", "ogg", "opus", "wav")
                 // Loop through each format
@@ -117,7 +117,7 @@ fun CreateScreen(viewModel: MusicViewModel, navController: NavController) {
                 // Horizontal gap
                 Spacer(Modifier.width(12.dp))
                 // Loading text
-                Text("Adding...")
+                Text(t("Adding..."))
             }
         }
 
@@ -126,7 +126,7 @@ fun CreateScreen(viewModel: MusicViewModel, navController: NavController) {
         // If there is an error
         if (error != null) {
             // Show error in red (error color)
-            Text(error, color = MaterialTheme.colorScheme.error)
+            Text(translateUploadError(error), color = MaterialTheme.colorScheme.error)
         }
 
         // If songs were just added
@@ -135,13 +135,13 @@ fun CreateScreen(viewModel: MusicViewModel, navController: NavController) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 // Bold count of added songs, takes leftover space
                 Text(
-                    "Just Added - ${uploadState.uploaded.size}",
+                    t("Just Added - %s", uploadState.uploaded.size),
                     // Font Style (Bold)
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.weight(1f)
                 )
                 // Text-only button: clears the list
-                TextButton(onClick = { viewModel.clearUploads() }) { Text("Clear") }
+                TextButton(onClick = { viewModel.clearUploads() }) { Text(t("Clear")) }
             }
             // Scrollable list of added songs
             LazyColumn {

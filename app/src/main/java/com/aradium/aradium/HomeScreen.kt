@@ -51,7 +51,7 @@ fun HomeScreen(viewModel: MusicViewModel, navController: NavController) {
     ) {
         item {
             Text(
-                if (settings.userName.isBlank()) "Welcome!" else "Hi, ${settings.userName}!",
+                if (settings.userName.isBlank()) t("Welcome!") else t("Hi, %s!", settings.userName),
                 style = MaterialTheme.typography.headlineMedium, // Style: text size (headlineMedium)
                 fontWeight = FontWeight.Bold, // Style: bold text
                 modifier = Modifier.padding(top = 16.dp) // Layout: space around element
@@ -77,13 +77,13 @@ fun HomeScreen(viewModel: MusicViewModel, navController: NavController) {
                     Button(onClick = { viewModel.playSongs(allSongs) }) { // Style: filled button
                         Icon(Icons.Filled.PlayArrow, contentDescription = null)
                         Spacer(Modifier.width(4.dp)) // Layout: horizontal gap
-                        Text("Play all")
+                        Text(t("Play all"))
                     }
                     Spacer(Modifier.width(8.dp)) // Layout: horizontal gap
                     OutlinedButton(onClick = { viewModel.shuffleSongs(allSongs) }) { // Style: outlined button
                         Icon(Icons.Filled.Shuffle, contentDescription = null)
                         Spacer(Modifier.width(4.dp)) // Layout: horizontal gap
-                        Text("Shuffle")
+                        Text(t("Shuffle"))
                     }
                 }
             }

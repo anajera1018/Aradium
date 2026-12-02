@@ -306,6 +306,14 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch { settingsStore.setSortOrder(order) }
     }
 
+    // Storage used by songs, artwork, and app data
+    suspend fun calculateStorage(songs: List<Song>, playlists: List<Playlist>): StorageInfo =
+        repository.calculateStorage(songs, playlists)
+
+    fun setLanguage(code: String) {
+        viewModelScope.launch { settingsStore.setLanguage(code) }
+    }
+
     fun clearHistory() {
         viewModelScope.launch { repository.clearHistory() }
     }
