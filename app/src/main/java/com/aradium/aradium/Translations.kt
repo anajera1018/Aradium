@@ -62,7 +62,6 @@ private val table: Map<String, List<String>> = mapOf(
         "ライブラリは空です。\n音楽をアップロードして始めましょう。",
         "보관함이 비어 있습니다.\n음악을 업로드하여 시작하세요."
     ),
-    "Upload music" to listOf("Subir música", "Importer de la musique", "Musik hochladen", "Enviar músicas", "Carica musica", "Загрузить музыку", "上传音乐", "音楽をアップロード", "음악 업로드"),
     "Upload Music" to listOf("Subir música", "Importer de la musique", "Musik hochladen", "Enviar músicas", "Carica musica", "Загрузить музыку", "上传音乐", "音楽をアップロード", "음악 업로드"),
     "Play all" to listOf("Reproducir todo", "Tout lire", "Alle abspielen", "Tocar tudo", "Riproduci tutto", "Слушать всё", "全部播放", "すべて再生", "모두 재생"),
     "Shuffle" to listOf("Aleatorio", "Aléatoire", "Zufällig", "Aleatório", "Casuale", "Перемешать", "随机播放", "シャッフル", "셔플"),

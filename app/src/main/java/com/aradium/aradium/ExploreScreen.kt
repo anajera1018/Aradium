@@ -95,7 +95,7 @@ fun ExploreScreen(viewModel: MusicViewModel, navController: NavController) {
 
         // Nothing typed: show starting message
         if (text.isBlank()) {
-            EmptyState("Explore your music library", icon = Icons.Filled.Search)
+            EmptyState("Explore your music library.", icon = Icons.Filled.Search)
         // Nothing found: show "No results" message
         } else if (songResults.isEmpty() && playlistResults.isEmpty()) {
             EmptyState(t("No results for \"%s\"", text), icon = Icons.Filled.Search)
