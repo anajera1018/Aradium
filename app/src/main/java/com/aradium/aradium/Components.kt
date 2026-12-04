@@ -1,5 +1,7 @@
+// File Package name
 package com.aradium.aradium
 
+// Import basic tools
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
@@ -65,35 +67,45 @@ import androidx.navigation.NavController
 import coil.compose.AsyncImage
 
 @Composable
+// Song cover image (music icon box if no cover)
 fun SongCover(coverUri: String?, size: Dp, icon: ImageVector = Icons.Filled.MusicNote) {
+    // If song has a cover
     if (coverUri != null) {
+        // Show cover image
         AsyncImage(
             model = coverUri,
             contentDescription = "Cover",
-            contentScale = ContentScale.Crop, // Layout: how image fills box
+            // Crop image to fill box
+            contentScale = ContentScale.Crop,
+            // Cover size, square corners (0.dp)
             modifier = Modifier
-                .size(size) // Layout: element size
-                .clip(RoundedCornerShape(0.dp)) // Style: cover corner roundness (0.dp = square)
+                .size(size)
+                .clip(RoundedCornerShape(0.dp))
         )
+    // If no cover
     } else {
+        // Grey square box, centered content
         Box(
+            // Cover size, square corners (0.dp), grey background
             modifier = Modifier
-                .size(size) // Layout: element size
-                .clip(RoundedCornerShape(0.dp)) // Style: cover corner roundness (0.dp = square)
-                .background(MaterialTheme.colorScheme.surfaceVariant), // Style: box background color
-            contentAlignment = Alignment.Center // Layout: content alignment
+                .size(size)
+                .clip(RoundedCornerShape(0.dp))
+                .background(MaterialTheme.colorScheme.surfaceVariant),
+            contentAlignment = Alignment.Center
         ) {
+            // Icon in middle (theme color, half box size)
             Icon(
                 icon,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary, // Style: icon color
-                modifier = Modifier.size(size / 2) // Layout: element size
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(size / 2)
             )
         }
     }
 }
 
 @Composable
+// One song in a list: cover, title, artist, extra buttons
 fun SongRow(
     song: Song,
     isCurrent: Boolean,
@@ -101,64 +113,87 @@ fun SongRow(
     onClick: () -> Unit,
     actions: @Composable () -> Unit = {}
 ) {
+    // Lines items up side by side, centered vertically
     Row(
+        // Full width, tappable, space above and below
         modifier = Modifier
             .fillMaxWidth()
             .clickable { onClick() }
-            .padding(vertical = 6.dp), // Layout: space around element
-        verticalAlignment = Alignment.CenterVertically // Layout: vertical alignment
+            .padding(vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        SongCover(song.coverUri, 50.dp, icon) // Layout: cover size
-        Spacer(Modifier.width(12.dp)) // Layout: horizontal gap
+        // Song cover
+        SongCover(song.coverUri, 50.dp, icon)
+        // Horizontal gap
+        Spacer(Modifier.width(12.dp))
+        // Title and artist stacked, takes leftover space
         Column(modifier = Modifier.weight(1f)) {
+            // Song title (bold, theme color if playing, one line)
             Text(
                 song.title,
-                fontWeight = FontWeight.Bold, // Style: bold text
-                color = if (isCurrent) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface, // Style: text color
+                fontWeight = FontWeight.Bold,
+                color = if (isCurrent) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
+            // Artist and length, e.g. "Artist • 3:45" (small, one line)
             Text(
                 song.artist + if (song.duration > 0) " • " + formatTime(song.duration) else "",
-                style = MaterialTheme.typography.bodySmall, // Style: text size (bodySmall)
+                style = MaterialTheme.typography.bodySmall,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
         }
+        // Extra buttons on the right (if any)
         actions()
     }
 }
 
 @Composable
+// Song box: big cover with title and artist below
 fun SongCard(song: Song, onClick: () -> Unit) {
+    // Stacks items vertically, fixed width, tappable
     Column(
         modifier = Modifier
-            .width(130.dp) // Layout: element width
+            .width(130.dp)
             .clickable { onClick() }
     ) {
-        SongCover(song.coverUri, 130.dp) // Layout: cover size
-        Spacer(Modifier.height(4.dp)) // Layout: vertical gap
-        Text(song.title, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis) // Style: bold text
-        Text(song.artist, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis) // Style: text size (bodySmall)
+        // Song cover
+        SongCover(song.coverUri, 130.dp)
+        // Vertical gap
+        Spacer(Modifier.height(4.dp))
+        // Song title (bold, one line)
+        Text(song.title, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        // Artist (small, one line)
+        Text(song.artist, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
 @Composable
+// Three dot menu for a song: Edit, Favorite, Add to playlist, Delete
 fun SongMenu(song: Song, viewModel: MusicViewModel, navController: NavController) {
+    // Menu open or closed
     var expanded by remember { mutableStateOf(false) }
+    // Showing playlist picker page instead of main menu
     var showPlaylists by remember { mutableStateOf(false) }
+    // "New playlist" popup open
     var showCreatePlaylist by remember { mutableStateOf(false) }
+    // "Delete song?" popup open
     var showDelete by remember { mutableStateOf(false) }
 
+    // Holds button and menu together
     Box {
+        // Three dot button: opens main menu
         IconButton(onClick = {
             showPlaylists = false
             expanded = true
         }) {
             Icon(Icons.Filled.MoreVert, contentDescription = "More")
         }
+        // Drop down menu
         DropdownMenu(
             expanded = expanded,
+            // Tap outside: close menu
             onDismissRequest = {
                 expanded = false
                 showPlaylists = false
@@ -168,12 +203,15 @@ fun SongMenu(song: Song, viewModel: MusicViewModel, navController: NavController
             if (showPlaylists) {
                 PlaylistPickerItems(
                     viewModel = viewModel,
+                    // Back arrow: return to main menu
                     onBack = { showPlaylists = false },
+                    // Playlist tapped: add song, close menu
                     onPick = { playlist ->
                         viewModel.addToPlaylist(playlist.id, song.id)
                         expanded = false
                         showPlaylists = false
                     },
+                    // "+ Playlist" tapped: close menu, open popup
                     onNewPlaylist = {
                         expanded = false
                         showPlaylists = false
@@ -182,6 +220,7 @@ fun SongMenu(song: Song, viewModel: MusicViewModel, navController: NavController
                 )
             // Main menu page
             } else {
+                // Edit: opens Edit Song Screen
                 DropdownMenuItem(
                     text = { Text(t("Edit")) },
                     leadingIcon = { Icon(Icons.Filled.Edit, null) },
@@ -190,6 +229,7 @@ fun SongMenu(song: Song, viewModel: MusicViewModel, navController: NavController
                         navController.navigate("edit/${song.id}")
                     }
                 )
+                // Favorite: adds or removes from favorites
                 DropdownMenuItem(
                     text = { Text(t(if (song.favorite) "Remove from favorites" else "Add to favorites")) },
                     leadingIcon = { Icon(if (song.favorite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder, null) },
@@ -198,11 +238,13 @@ fun SongMenu(song: Song, viewModel: MusicViewModel, navController: NavController
                         viewModel.toggleFavorite(song)
                     }
                 )
+                // Add to playlist: switches to playlist picker page
                 DropdownMenuItem(
                     text = { Text(t("Add to playlist")) },
                     leadingIcon = { Icon(Icons.AutoMirrored.Filled.PlaylistAdd, null) },
                     onClick = { showPlaylists = true }
                 )
+                // Delete: opens "Delete song?" popup
                 DropdownMenuItem(
                     text = { Text(t("Delete")) },
                     leadingIcon = { Icon(Icons.Filled.Delete, null) },
@@ -215,18 +257,24 @@ fun SongMenu(song: Song, viewModel: MusicViewModel, navController: NavController
         }
     }
 
+    // If "new playlist" popup open
     if (showCreatePlaylist) {
+        // Show popup, close when done
         AddPlaylistDialog(viewModel) { showCreatePlaylist = false }
     }
 
+    // If "Delete song?" popup open
     if (showDelete) {
+        // Ask before deleting
         ConfirmDialog(
             title = "Delete song?",
             message = t("\"%s\" will be removed from your library and playlists. The file on your phone is not deleted.", song.title),
+            // Yes: delete song, close popup
             onConfirm = {
                 viewModel.deleteSong(song)
                 showDelete = false
             },
+            // Cancel: close popup
             onDismiss = { showDelete = false }
         )
     }
@@ -280,6 +328,7 @@ fun AddPlaylistDialog(viewModel: MusicViewModel, onDismiss: () -> Unit) {
         title = "Add Playlist",
         startName = "",
         startDescription = "",
+        // Save: create playlist, close popup
         onSave = { name, description ->
             viewModel.createPlaylist(name, description)
             onDismiss()
@@ -289,6 +338,7 @@ fun AddPlaylistDialog(viewModel: MusicViewModel, onDismiss: () -> Unit) {
 }
 
 @Composable
+// Playlist popup form: name, description, Save and Cancel
 fun PlaylistDialog(
     title: String,
     startName: String,
@@ -296,21 +346,31 @@ fun PlaylistDialog(
     onSave: (String, String) -> Unit,
     onDismiss: () -> Unit
 ) {
+    // Typed name (starts with given name)
     var name by remember { mutableStateOf(startName) }
+    // Typed description (starts with given description)
     var description by remember { mutableStateOf(startDescription) }
 
+    // Popup box
     AlertDialog(
+        // Tap outside: close popup
         onDismissRequest = onDismiss,
+        // Popup title
         title = { Text(t(title)) },
+        // Popup content
         text = {
+            // Stacks text boxes vertically
             Column {
+                // Name box (one line)
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
                     label = { Text(t("Name")) },
                     singleLine = true
                 )
-                Spacer(Modifier.height(8.dp)) // Layout: vertical gap
+                // Vertical gap
+                Spacer(Modifier.height(8.dp))
+                // Description box
                 OutlinedTextField(
                     value = description,
                     onValueChange = { description = it },
@@ -318,73 +378,100 @@ fun PlaylistDialog(
                 )
             }
         },
+        // Text-only Save button (off if name is empty)
         confirmButton = {
-            TextButton(onClick = { onSave(name, description) }, enabled = name.isNotBlank()) { // Style: text-only button
+            TextButton(onClick = { onSave(name, description) }, enabled = name.isNotBlank()) {
                 Text(t("Save"))
             }
         },
+        // Text-only Cancel button: close popup
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(t("Cancel")) } // Style: text-only button
+            TextButton(onClick = onDismiss) { Text(t("Cancel")) }
         }
     )
 }
 
 @Composable
+// Yes or Cancel popup (e.g. "Delete song?")
 fun ConfirmDialog(title: String, message: String, onConfirm: () -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
+        // Tap outside: close popup
         onDismissRequest = onDismiss,
+        // Popup title
         title = { Text(t(title)) },
+        // Popup message
         text = { Text(t(message)) },
+        // Yes button: do the action
         confirmButton = { TextButton(onClick = onConfirm) { Text(t("Yes")) } },
+        // Cancel button: close popup
         dismissButton = { TextButton(onClick = onDismiss) { Text(t("Cancel")) } }
     )
 }
 
 @Composable
+// Spinning loading circle in middle of screen
 fun LoadingState() {
-    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { // Layout: content alignment
+    // Fill screen, center content
+    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         CircularProgressIndicator()
     }
 }
 
 @Composable
-fun EmptyState(message: String, buttonText: String? = null, icon: ImageVector = Icons.Filled.MusicNote, iconSize: Dp = 64.dp, onClick: () -> Unit = {}) {
+// Empty page message: icon, text, optional button
+fun EmptyState(
+    message: String,
+    buttonText: String? = null,
+    icon: ImageVector = Icons.Filled.MusicNote,
+    iconSize: Dp = 64.dp,
+    onClick: () -> Unit = {}
+) {
+    // Stacks items vertically, centered
     Column(
+        // Full width, space around edges
         modifier = Modifier
             .fillMaxWidth()
-            .padding(32.dp), // Layout: space around element
-        horizontalAlignment = Alignment.CenterHorizontally, // Layout: horizontal alignment
-        verticalArrangement = Arrangement.Center // Layout: vertical spacing
+            .padding(32.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
     ) {
+        // Icon (theme color)
         Icon(
             icon,
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary, // Style: icon color
-            modifier = Modifier.size(iconSize) // Layout: element size
+            tint = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.size(iconSize)
         )
-        Spacer(Modifier.height(12.dp)) // Layout: vertical gap
-        Text(t(message), textAlign = TextAlign.Center) // Layout: text alignment
+        // Vertical gap
+        Spacer(Modifier.height(12.dp))
+        // Message text (centered)
+        Text(t(message), textAlign = TextAlign.Center)
+        // If button wanted
         if (buttonText != null) {
-            Spacer(Modifier.height(12.dp)) // Layout: vertical gap
-            Button(onClick = onClick) { Text(t(buttonText)) } // Style: filled button
+            // Vertical gap
+            Spacer(Modifier.height(12.dp))
+            // Filled button
+            Button(onClick = onClick) { Text(t(buttonText)) }
         }
     }
 }
 
 @Composable
+// Small player above bottom tabs: progress bar, song, controls
 fun MiniPlayer(song: Song, playerState: PlayerState, viewModel: MusicViewModel, onClick: () -> Unit) {
-    Surface(color = MaterialTheme.colorScheme.surfaceVariant) { // Style: mini player background color
+    // Grey background
+    Surface(color = MaterialTheme.colorScheme.surfaceVariant) {
+        // Stacks bar and song row vertically
         Column {
-            val progress = if (playerState.duration > 0) {
-                playerState.position.toFloat() / playerState.duration
-            } else {
-                0f
-            }
-            // Spot while dragging the bar (0 to 1, null when not dragging)
-            var dragFraction by remember { mutableStateOf<Float?>(null) }
             // Song length (used to turn bar spot into time)
             val duration = playerState.duration
-            LinearProgressIndicator( // Style: thin progress line
+            // How far into song (0 to 1)
+            val progress = if (duration > 0) playerState.position.toFloat() / duration else 0f
+            // Spot while dragging the bar (0 to 1, null when not dragging)
+            var dragFraction by remember { mutableStateOf<Float?>(null) }
+
+            // Thin progress line
+            LinearProgressIndicator(
                 // Show drag spot while dragging, else real progress
                 progress = { dragFraction ?: progress },
                 modifier = Modifier
@@ -401,9 +488,11 @@ fun MiniPlayer(song: Song, playerState: PlayerState, viewModel: MusicViewModel, 
                     // Drag along bar: move spot, jump there on release
                     .pointerInput(duration) {
                         detectHorizontalDragGestures(
+                            // Drag starts: set spot under finger
                             onDragStart = { offset ->
                                 dragFraction = (offset.x / size.width).coerceIn(0f, 1f)
                             },
+                            // Drag ends: jump to spot, stop dragging
                             onDragEnd = {
                                 val fraction = dragFraction
                                 if (fraction != null && duration > 0) {
@@ -411,7 +500,9 @@ fun MiniPlayer(song: Song, playerState: PlayerState, viewModel: MusicViewModel, 
                                 }
                                 dragFraction = null
                             },
+                            // Drag cancelled: stop dragging
                             onDragCancel = { dragFraction = null },
+                            // Finger moves: move spot along with it
                             onHorizontalDrag = { change, dx ->
                                 change.consume()
                                 dragFraction = ((dragFraction ?: 0f) + dx / size.width).coerceIn(0f, 1f)
@@ -419,28 +510,39 @@ fun MiniPlayer(song: Song, playerState: PlayerState, viewModel: MusicViewModel, 
                         )
                     }
             )
+
+            // Song row: tap opens full player
             Row(
+                // Full width, tappable, space around edges
                 modifier = Modifier
                     .fillMaxWidth()
                     .clickable { onClick() }
-                    .padding(horizontal = 12.dp, vertical = 8.dp), // Layout: space around element
-                verticalAlignment = Alignment.CenterVertically // Layout: vertical alignment
+                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                SongCover(song.coverUri, 42.dp) // Layout: cover size
-                Spacer(Modifier.width(12.dp)) // Layout: horizontal gap
+                // Song cover
+                SongCover(song.coverUri, 42.dp)
+                // Horizontal gap
+                Spacer(Modifier.width(12.dp))
+                // Title and artist stacked, takes leftover space
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(song.title, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis) // Style: bold text
-                    Text(song.artist, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis) // Style: text size (bodySmall)
+                    // Song title (bold, one line)
+                    Text(song.title, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    // Artist (small, one line)
+                    Text(song.artist, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
+                // Previous song button
                 IconButton(onClick = { viewModel.previous() }) {
                     Icon(Icons.Filled.SkipPrevious, contentDescription = "Previous")
                 }
+                // Play or pause button (icon shows what tap will do)
                 IconButton(onClick = { viewModel.togglePlay() }) {
                     Icon(
                         if (playerState.isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow,
                         contentDescription = "Play or pause"
                     )
                 }
+                // Next song button
                 IconButton(onClick = { viewModel.next() }) {
                     Icon(Icons.Filled.SkipNext, contentDescription = "Next")
                 }
@@ -450,11 +552,13 @@ fun MiniPlayer(song: Song, playerState: PlayerState, viewModel: MusicViewModel, 
 }
 
 @Composable
+// Section heading (bold, large text)
 fun SectionTitle(text: String) {
     Text(
         t(text),
-        style = MaterialTheme.typography.titleLarge, // Style: text size (titleLarge)
-        fontWeight = FontWeight.Bold, // Style: bold text
-        modifier = Modifier.padding(top = 16.dp, bottom = 8.dp) // Layout: space around element
+        style = MaterialTheme.typography.titleLarge,
+        fontWeight = FontWeight.Bold,
+        // Space above and below
+        modifier = Modifier.padding(top = 16.dp, bottom = 8.dp)
     )
 }
