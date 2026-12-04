@@ -45,7 +45,7 @@ fun LoadingScreen(darkTheme: Boolean) {
             // Logo color
             tint = foreground,
             // Logo size
-            modifier = Modifier.size(width = 102.dp, height = 72.dp)
+            modifier = Modifier.size(width = 84.dp, height = 81.dp)
         )
         // App name text
         Text(
