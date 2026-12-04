@@ -1,13 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Style: Colosseum logo by itself (loading screen). Color is set in LoadingScreen.kt. -->
+<!-- Colosseum logo by itself (loading screen). Color is set in LoadingScreen.kt. -->
+<!-- Logo size 28x27, drawing area fits the logo exactly -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="28dp"
     android:height="27dp"
     android:viewportWidth="28"
     android:viewportHeight="27">
+    <!-- Move logo 10 left and 10.5 up so it starts at the top-left corner -->
     <group
         android:translateX="-10"
         android:translateY="-10.5">
+        <!-- Colosseum shape (evenOdd = overlapping parts become holes, e.g. windows) -->
         <path
             android:fillColor="#FFFFFFFF"
             android:fillType="evenOdd"

@@ -1,22 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Style: app logo (older phones). White Colosseum (seen from the side, a little from above) on a black square.
-     Always black and white: the home screen icon does not follow the app's light/dark mode. -->
+<!-- App icon for older phones: white Colosseum on a black square.
+     Always black and white (does not follow the app's light/dark mode). -->
+<!-- Icon size 48x48, drawing area 48x48 -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="48dp"
     android:height="48dp"
     android:viewportWidth="48"
     android:viewportHeight="48">
-    <!-- Style: square background -->
+    <!-- Black square background (fills whole icon) -->
     <path
         android:fillColor="@color/black"
         android:pathData="M0,0L48,0L48,48L0,48Z" />
-    <!-- Layout: scaleX/scaleY = logo size inside the icon -->
+    <!-- Logo size: shrink to 90% (scale 0.9) around the center (24, 24) -->
     <group
         android:pivotX="24"
         android:pivotY="24"
         android:scaleX="0.9"
         android:scaleY="0.9">
-        <!-- Style: Colosseum -->
+        <!-- White Colosseum shape (evenOdd = overlapping parts become holes, e.g. windows) -->
         <path
             android:fillColor="@color/white"
             android:fillType="evenOdd"

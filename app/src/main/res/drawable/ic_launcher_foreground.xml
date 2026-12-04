@@ -1,16 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Style: white Colosseum for the app icon (newer phones). -->
+<!-- White Colosseum for the newer phones app icon (front layer) -->
+<!-- Icon size 108x108 (Android standard for this layer), drawing area 108x108 -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Layout: scaleX/scaleY = logo size inside the icon -->
+    <!-- Logo size: grow 1.3x, then move 22.8 right and down to center it -->
     <group
         android:scaleX="1.3"
         android:scaleY="1.3"
         android:translateX="22.8"
         android:translateY="22.8">
+        <!-- White Colosseum shape (evenOdd = overlapping parts become holes, e.g. windows) -->
         <path
             android:fillColor="@color/white"
             android:fillType="evenOdd"

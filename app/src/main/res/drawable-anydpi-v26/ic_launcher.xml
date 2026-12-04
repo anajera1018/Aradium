@@ -1,7 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Style: app icon (newer phones). Always a black background with a white Colosseum. -->
+<!-- App icon for newer phones (Android 8+): black background, white Colosseum -->
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Back layer: solid black -->
     <background android:drawable="@color/black" />
+    <!-- Front layer: white Colosseum (ic_launcher_foreground.xml) -->
     <foreground android:drawable="@drawable/ic_launcher_foreground" />
+    <!-- Themed icon (Android 13+ one-color icons): same Colosseum -->
     <monochrome android:drawable="@drawable/ic_launcher_foreground" />
 </adaptive-icon>
