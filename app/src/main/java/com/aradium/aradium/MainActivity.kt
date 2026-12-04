@@ -1,5 +1,7 @@
+// File Package name
 package com.aradium.aradium
 
+// Import basic tools
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -15,29 +17,43 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.delay
 
+// App starting point (first thing Android opens)
 class MainActivity : ComponentActivity() {
+    // Runs when the app opens
     override fun onCreate(savedInstanceState: Bundle?) {
+        // Basic Android setup
         super.onCreate(savedInstanceState)
+        // Draw app behind status and nav bars
         enableEdgeToEdge()
+        // Sets what is shown on screen
         setContent {
+            // Gets app data and logic
             val viewModel: MusicViewModel = viewModel()
+            // Gets saved settings (language, dark mode)
             val settings by viewModel.settings.collectAsState()
 
             // Use saved language for all app text
             SideEffect { appLanguage = settings.language }
 
-            // Loading screen when the app starts (shown once, then the app)
+            // Loading screen on or off (kept when screen rotates)
             var showLoading by rememberSaveable { mutableStateOf(true) }
+            // Runs once when app starts
             LaunchedEffect(Unit) {
-                delay(1500) // Loading screen time in milliseconds
+                // Wait 1.5 seconds (loading screen time)
+                delay(1500)
+                // Hide loading screen
                 showLoading = false
             }
 
+            // If still loading
             if (showLoading) {
-                // Same light/dark mode as the start screen Android shows before this
+                // Loading screen (matches phone light/dark mode)
                 LoadingScreen(darkTheme = isSystemInDarkTheme())
+            // When loading is done
             } else {
-                AradiumTheme(darkTheme = settings.darkMode) { // Style: applies colors/shapes/fonts from Theme.kt
+                // App colors, shapes, fonts (from Theme.kt), dark mode from settings
+                AradiumTheme(darkTheme = settings.darkMode) {
+                    // Main screen with bottom tabs
                     MainScreen(viewModel)
                 }
             }
