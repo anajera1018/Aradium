@@ -1,5 +1,7 @@
+// File Package name
 package com.aradium.aradium
 
+// Import basic tools
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
@@ -10,94 +12,142 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 
-// Style: the app's only colors. Change these to restyle the whole app.
-val White = Color(0xFFFFFFFF)     // Style: white
-val Black = Color(0xFF000000)     // Style: black
-val LightGrey = Color(0xFFE0E0E0) // Style: light grey (boxes in light mode)
-val MidGrey = Color(0xFF9E9E9E)   // Style: middle grey (borders, hints)
-val DarkGrey = Color(0xFF303030)  // Style: dark grey (boxes in dark mode)
+// ---------- Colors ----------
+// The app's only colors. Change these to restyle the whole app.
 
-// Style: colors used in DARK mode
+// White
+val White = Color(0xFFFFFFFF)
+// Black
+val Black = Color(0xFF000000)
+// Light grey (boxes in light mode)
+val LightGrey = Color(0xFFE0E0E0)
+// Middle grey (borders, hints)
+val MidGrey = Color(0xFF9E9E9E)
+// Dark grey (boxes in dark mode)
+val DarkGrey = Color(0xFF303030)
+
+// ---------- Dark mode colors ----------
+// ("on..." = text and icons on top of that color)
 private val DarkColors = darkColorScheme(
-    primary = White,                  // Style: main buttons, sliders, active icons
-    onPrimary = Black,                // Style: text/icons on main buttons
+    // Main buttons, sliders, active icons
+    primary = White,
+    onPrimary = Black,
+    // Highlighted boxes
     primaryContainer = DarkGrey,
     onPrimaryContainer = White,
     inversePrimary = Black,
+    // Less important items
     secondary = MidGrey,
     onSecondary = Black,
-    secondaryContainer = DarkGrey,    // Style: selected tab bubble in bottom bar
+    // Selected tab bubble in bottom bar
+    secondaryContainer = DarkGrey,
     onSecondaryContainer = White,
+    // Extra accent items
     tertiary = MidGrey,
     onTertiary = Black,
     tertiaryContainer = DarkGrey,
     onTertiaryContainer = White,
-    background = Black,               // Style: page background
-    onBackground = White,             // Style: page text
-    surface = Black,                  // Style: surface background
-    onSurface = White,                // Style: normal text and icons
-    surfaceVariant = DarkGrey,        // Style: empty cover boxes, mini player
-    onSurfaceVariant = LightGrey,     // Style: secondary text and icons
+    // Page background and page text
+    background = Black,
+    onBackground = White,
+    // Surface background, normal text and icons
+    surface = Black,
+    onSurface = White,
+    // Empty cover boxes, mini player, secondary text and icons
+    surfaceVariant = DarkGrey,
+    onSurfaceVariant = LightGrey,
+    // Tint on raised items (black = no tint)
     surfaceTint = Black,
+    // Popup messages (opposite colors)
     inverseSurface = White,
     inverseOnSurface = Black,
-    error = LightGrey,                // Style: error text
+    // Error text
+    error = LightGrey,
     onError = Black,
     errorContainer = DarkGrey,
     onErrorContainer = White,
-    outline = MidGrey,                // Style: borders of text fields and outlined buttons
-    outlineVariant = DarkGrey,        // Style: divider lines
+    // Borders of text fields and outlined buttons
+    outline = MidGrey,
+    // Divider lines
+    outlineVariant = DarkGrey,
+    // Dark cover behind popups
     scrim = Black,
+    // Brighter and dimmer surfaces
     surfaceBright = DarkGrey,
     surfaceDim = Black,
+    // Box backgrounds, darkest to lightest
     surfaceContainerLowest = Black,
     surfaceContainerLow = Color(0xFF101010),
-    surfaceContainer = Color(0xFF181818),     // Style: bottom navigation bar
-    surfaceContainerHigh = Color(0xFF202020), // Style: dialogs and menus
-    surfaceContainerHighest = DarkGrey        // Style: cards
+    // Bottom navigation bar
+    surfaceContainer = Color(0xFF181818),
+    // Dialogs and menus
+    surfaceContainerHigh = Color(0xFF202020),
+    // Cards
+    surfaceContainerHighest = DarkGrey
 )
 
-// Style: colors used in LIGHT mode
+// ---------- Light mode colors ----------
+// ("on..." = text and icons on top of that color)
 private val LightColors = lightColorScheme(
-    primary = Black,                  // Style: main buttons, sliders, active icons
-    onPrimary = White,                // Style: text/icons on main buttons
+    // Main buttons, sliders, active icons
+    primary = Black,
+    onPrimary = White,
+    // Highlighted boxes
     primaryContainer = LightGrey,
     onPrimaryContainer = Black,
     inversePrimary = White,
+    // Less important items
     secondary = MidGrey,
     onSecondary = White,
-    secondaryContainer = LightGrey,   // Style: selected tab bubble in bottom bar
+    // Selected tab bubble in bottom bar
+    secondaryContainer = LightGrey,
     onSecondaryContainer = Black,
+    // Extra accent items
     tertiary = MidGrey,
     onTertiary = White,
     tertiaryContainer = LightGrey,
     onTertiaryContainer = Black,
-    background = White,               // Style: page background
-    onBackground = Black,             // Style: page text
-    surface = White,                  // Style: surface background
-    onSurface = Black,                // Style: normal text and icons
-    surfaceVariant = LightGrey,       // Style: empty cover boxes, mini player
-    onSurfaceVariant = DarkGrey,      // Style: secondary text and icons
+    // Page background and page text
+    background = White,
+    onBackground = Black,
+    // Surface background, normal text and icons
+    surface = White,
+    onSurface = Black,
+    // Empty cover boxes, mini player, secondary text and icons
+    surfaceVariant = LightGrey,
+    onSurfaceVariant = DarkGrey,
+    // Tint on raised items (white = no tint)
     surfaceTint = White,
+    // Popup messages (opposite colors)
     inverseSurface = Black,
     inverseOnSurface = White,
-    error = DarkGrey,                 // Style: error text
+    // Error text
+    error = DarkGrey,
     onError = White,
     errorContainer = LightGrey,
     onErrorContainer = Black,
-    outline = MidGrey,                // Style: borders of text fields and outlined buttons
-    outlineVariant = LightGrey,       // Style: divider lines
+    // Borders of text fields and outlined buttons
+    outline = MidGrey,
+    // Divider lines
+    outlineVariant = LightGrey,
+    // Dark cover behind popups
     scrim = Black,
+    // Brighter and dimmer surfaces
     surfaceBright = White,
     surfaceDim = LightGrey,
+    // Box backgrounds, lightest to darkest
     surfaceContainerLowest = White,
     surfaceContainerLow = Color(0xFFF7F7F7),
-    surfaceContainer = Color(0xFFF0F0F0),     // Style: bottom navigation bar
-    surfaceContainerHigh = Color(0xFFEBEBEB), // Style: dialogs and menus
-    surfaceContainerHighest = LightGrey       // Style: cards
+    // Bottom navigation bar
+    surfaceContainer = Color(0xFFF0F0F0),
+    // Dialogs and menus
+    surfaceContainerHigh = Color(0xFFEBEBEB),
+    // Cards
+    surfaceContainerHighest = LightGrey
 )
 
-// Style: corner roundness for cards, dialogs, menus, text fields. 0.dp = square box.
+// ---------- Shapes ----------
+// Corner roundness for cards, dialogs, menus, text fields (0.dp = square)
 private val AppShapes = Shapes(
     extraSmall = RoundedCornerShape(0.dp),
     small = RoundedCornerShape(0.dp),
@@ -106,15 +156,21 @@ private val AppShapes = Shapes(
     extraLarge = RoundedCornerShape(0.dp)
 )
 
-// Style: fonts and text sizes. Typography() = Android default.
+// ---------- Fonts ----------
+// Fonts and text sizes (Typography() = Android default)
 private val AppTypography = Typography()
 
 @Composable
+// Applies app colors, shapes, and fonts to everything inside
 fun AradiumTheme(darkTheme: Boolean, content: @Composable () -> Unit) {
     MaterialTheme(
-        colorScheme = if (darkTheme) DarkColors else LightColors, // Style: picks dark or light colors
-        shapes = AppShapes,         // Style: applies corner shapes
-        typography = AppTypography, // Style: applies fonts
+        // Picks dark or light colors
+        colorScheme = if (darkTheme) DarkColors else LightColors,
+        // Corner shapes
+        shapes = AppShapes,
+        // Fonts
+        typography = AppTypography,
+        // Screens shown inside
         content = content
     )
 }
